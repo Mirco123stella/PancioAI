@@ -1,0 +1,4974 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Hub · Console Multi-Provider Gratuita</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M20 44L32 18L44 44M24.5 36H39.5' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='48' cy='18' r='5' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-sidebar: #0b101d;
+      --bg-surface: #111829;
+      --bg-elevated: #172036;
+      --bg-hover: #1e2a45;
+      --bg-user-msg: #162646;
+      --bg-input: #0e1525;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --free: #10b981;
+      --free-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.22);
+      --shadow-lg: 0 22px 55px rgba(0, 0, 0, 0.55);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sidebar-w: 296px;
+      --grid-dot: rgba(148, 163, 184, 0.11);
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #f4f7fb;
+      --bg-sidebar: #edf2f7;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --bg-user-msg: #e0f2fe;
+      --bg-input: #ffffff;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-2: #6366f1;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --free: #059669;
+      --free-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.15);
+      --grid-dot: rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 40;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .sidebar-header {
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 750;
+      font-size: 16.5px;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #10b981);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .pill-free-global {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--free-soft);
+      color: var(--free);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #04111d;
+      font-weight: 650;
+      font-size: 13.5px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 42px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    html[data-theme="light"] .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      min-height: 38px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px 8px 32px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .chat-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .chat-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .chat-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-item-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .chat-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .chat-item-actions button {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .chat-item-actions button:hover {
+      background: var(--bg-app);
+      color: var(--text-primary);
+    }
+
+    .chat-item-actions button.del:hover {
+      color: var(--danger);
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-footer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-height: 38px;
+    }
+
+    .sidebar-footer-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .sidebar-footer-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sidebar-mini-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .key-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.4;
+    }
+
+    .dot.ok {
+      background: var(--free);
+      opacity: 1;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 35;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-app);
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      min-height: 58px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .model-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 11px;
+      min-height: 40px;
+      max-width: 100%;
+      min-width: 0;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .model-trigger:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .provider-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .prov-openrouter {
+      background: rgba(139, 92, 246, 0.18);
+      color: #a78bfa;
+    }
+
+    .prov-groq {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fb923c;
+    }
+
+    .prov-gemini {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+    }
+
+    .prov-puter {
+      background: rgba(217, 119, 87, 0.2);
+      color: #f09575;
+    }
+
+    html[data-theme="light"] .prov-openrouter { color: #6d28d9; }
+    html[data-theme="light"] .prov-groq { color: #c2410c; }
+    html[data-theme="light"] .prov-gemini { color: #0369a1; }
+    html[data-theme="light"] .prov-puter { color: #b44b28; }
+
+    .model-trigger-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-free {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--free-soft);
+      color: var(--free);
+      flex-shrink: 0;
+    }
+
+    .badge-vision {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .param-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      min-height: 38px;
+    }
+
+    .param-pill:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .param-pill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Chat Area */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 28px;
+      scroll-behavior: smooth;
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .chat-container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-container.is-home {
+      min-height: 100%;
+      justify-content: center;
+    }
+
+    /* Minimal Home Screen (v1.1) */
+    .home-minimal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 24px 12px;
+      animation: fadeSlideUp 0.24s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .home-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--free-soft);
+      color: var(--free);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--free);
+      animation: pulseOp 1.6s infinite ease-in-out;
+    }
+
+    .home-title {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .home-title span {
+      background: linear-gradient(135deg, var(--accent), #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .home-model-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 100%;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .home-model-picker-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .home-keys-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-key-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .home-key-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .home-key-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .home-key-dot.ok {
+      background: var(--free);
+    }
+
+    /* Message Bubbles */
+    .message-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .message-row.user {
+      align-items: flex-end;
+    }
+
+    .message-row.assistant {
+      align-items: stretch;
+    }
+
+    .msg-bubble-user {
+      background: var(--bg-user-msg);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px 18px 4px 18px;
+      padding: 11px 15px;
+      max-width: min(85%, 680px);
+      word-break: break-word;
+      font-size: 14.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-user-text {
+      white-space: pre-wrap;
+    }
+
+    .msg-user-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .msg-att-img {
+      max-width: 200px;
+      max-height: 160px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .msg-att-img:hover {
+      opacity: 0.92;
+      transform: scale(1.02);
+    }
+
+    .msg-att-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .msg-att-file:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="light"] .msg-att-file {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .msg-meta-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .msg-card-assistant {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-card-assistant.is-error {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--danger-soft);
+    }
+
+    .msg-assistant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    .msg-model-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .msg-model-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .msg-body {
+      padding: 15px 17px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      word-break: break-word;
+    }
+
+    .msg-body > *:first-child { margin-top: 0; }
+    .msg-body > *:last-child { margin-bottom: 0; }
+    .msg-body p { margin: 0 0 10px; }
+    .msg-body ul, .msg-body ol { margin: 0 0 10px 20px; }
+    .msg-body li { margin-bottom: 4px; }
+    .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4 {
+      margin: 15px 0 8px;
+      line-height: 1.3;
+    }
+    .msg-body h1 { font-size: 1.25em; }
+    .msg-body h2 { font-size: 1.15em; }
+    .msg-body h3 { font-size: 1.05em; }
+    .msg-body blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 6px 12px;
+      margin: 10px 0;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border-radius: 0 8px 8px 0;
+    }
+    .table-scroll-wrap {
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .msg-body table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+    }
+    .msg-body th, .msg-body td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .msg-body th:last-child, .msg-body td:last-child { border-right: none; }
+    .msg-body tr:last-child td { border-bottom: none; }
+    .msg-body th {
+      background: var(--bg-elevated);
+      font-weight: 600;
+    }
+    .msg-body code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .code-block-wrap {
+      margin: 12px 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0d1117;
+    }
+
+    .code-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #161b22;
+      color: #8b949e;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-copy-btn {
+      color: #c9d1d9;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+    }
+
+    .code-copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .code-block-wrap pre {
+      margin: 0;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e6edf3;
+    }
+
+    /* Mermaid Diagram Card */
+    .mermaid-card {
+      margin: 12px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .mermaid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .mermaid-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mermaid-render-area {
+      padding: 16px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      background: var(--bg-app);
+    }
+
+    .mermaid-render-area svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .mermaid-source-area {
+      display: none;
+      margin: 0;
+      padding: 12px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+
+    .mermaid-card.show-source .mermaid-render-area { display: none; }
+    .mermaid-card.show-source .mermaid-source-area { display: block; }
+
+    /* Thinking/Reasoning collapsible */
+    .reasoning-details {
+      margin: 10px 14px 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .reasoning-details summary {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .reasoning-content {
+      padding: 8px 12px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* Telemetry Bar */
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    .telemetry-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .metric-chip strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .metric-chip.highlight strong {
+      color: var(--free);
+    }
+
+    .telemetry-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      min-height: 28px;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .mini-btn.accent {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .error-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .streaming-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-left: 6px;
+      animation: pulseOp 1s infinite ease-in-out;
+    }
+
+    @keyframes pulseOp {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
+    .composer-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .composer-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .composer-status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .key-warning-link {
+      color: var(--warn);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .composer-attachments {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .composer-attachments.has-items {
+      display: flex;
+    }
+
+    .att-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 12px;
+      max-width: 250px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .att-chip:hover {
+      border-color: var(--accent);
+    }
+
+    /* In-Chat Preview Modals (Lightbox & PDF Viewer) */
+    .preview-modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 920px;
+      height: min(90dvh, 780px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      flex-wrap: wrap;
+    }
+
+    .preview-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      background: #05070c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+      object-fit: contain;
+      cursor: zoom-in;
+      transition: transform 0.16s ease;
+    }
+
+    .lightbox-img.zoomed {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    .pdf-canvas-stage {
+      flex: 1;
+      overflow: auto;
+      background: #0b0f18;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    .pdf-canvas-stage canvas {
+      display: block;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+      height: auto;
+    }
+
+    .pdf-text-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: none;
+    }
+
+    .pdf-text-stage pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .att-chip img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .att-chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .att-remove {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .att-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .composer-box:focus-within,
+    .composer-box.drag-over {
+      border-color: var(--accent);
+    }
+
+    .attach-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+
+    .attach-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .composer-box textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.45;
+      max-height: 180px;
+      min-height: 24px;
+      padding: 5px 2px;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #06121f;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    html[data-theme="light"] .send-btn {
+      color: #ffffff;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .send-btn.stop {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.wide {
+      max-width: 780px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-elevated);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea-input {
+      min-height: 92px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .range-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      min-width: 52px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      min-height: 34px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Model Picker List */
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 46dvh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .model-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      text-align: left;
+      width: 100%;
+    }
+
+    .model-option:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .model-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .model-option-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .model-option-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .model-option-id {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      word-break: break-all;
+      margin-top: 2px;
+    }
+
+    /* Stats Dashboard Modal */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .stat-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .stat-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-app);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--free));
+    }
+
+    .json-pre {
+      background: #0d1117;
+      color: #e6edf3;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: auto;
+      max-height: 55dvh;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 28px));
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      pointer-events: auto;
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.success { border-left-color: var(--free); }
+    .toast.warn { border-left-color: var(--warn); }
+    .toast.error { border-left-color: var(--danger); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Mobile & Tablet */
+    @media (max-width: 899px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(84vw, 310px);
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+        opacity: 1;
+      }
+
+      .param-pill span.hide-sm {
+        display: none;
+      }
+
+      .provider-cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .home-showcase-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .msg-bubble-user {
+        max-width: 92%;
+      }
+
+      .msg-body {
+        padding: 12px 13px;
+      }
+
+      .chat-scroll {
+        padding: 12px 10px 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 8px 10px;
+      }
+
+      .model-trigger {
+        padding: 5px 8px;
+        gap: 6px;
+      }
+
+      .badge-free, .badge-vision {
+        display: none;
+      }
+
+      .home-hero {
+        padding: 18px 16px;
+        border-radius: 16px;
+      }
+
+      .telemetry-bar {
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Conversazioni">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-title">
+            <div class="brand-logo">AI</div>
+            <span>AI Hub</span>
+          </div>
+          <span class="pill-free-global">100% FREE</span>
+        </div>
+        <button class="btn-primary" id="newChatBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nuova Chat
+        </button>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="chatSearchInput" placeholder="Cerca nelle chat..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="chat-list" id="chatList"></div>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-btn" id="openStatsBtn" type="button">
+          <span class="sidebar-footer-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Statistiche Utilizzo
+          </span>
+          <span class="sidebar-mini-badge" id="sidebarStatsBadge">0 req</span>
+        </button>
+        <button class="sidebar-footer-btn" id="openKeysBtn" type="button">
+          <span class="sidebar-footer-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            Chiavi API
+          </span>
+          <span class="key-dots" id="sidebarKeyDots" title="OpenRouter · Groq · Gemini"></span>
+        </button>
+        <button class="sidebar-footer-btn" id="openParamsBtn" type="button">
+          <span class="sidebar-footer-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            Parametri & System Prompt
+          </span>
+        </button>
+        <button class="sidebar-footer-btn" id="openBackupBtn" type="button">
+          <span class="sidebar-footer-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Backup & Dati Locali
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon menu-toggle" id="menuToggleBtn" type="button" aria-label="Apri menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+
+          <button class="model-trigger" id="modelTriggerBtn" type="button" title="Cambia provider o modello mantenendo la cronologia">
+            <span class="provider-badge prov-openrouter" id="topProviderBadge">OpenRouter</span>
+            <span class="model-trigger-name" id="topModelName">Caricamento...</span>
+            <span class="badge-free">FREE</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="flex-shrink:0;color:var(--text-muted)"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button class="param-pill" id="topExportMdBtn" type="button" title="Esporta conversazione attiva in Markdown (.md)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+            <span class="hide-sm">.MD</span>
+          </button>
+          <button class="param-pill" id="topParamsBtn" type="button" title="Parametri di generazione">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="hide-sm" id="topTempReadout">T:0.7</span>
+          </button>
+          <button class="btn-icon" id="themeToggleBtn" type="button" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="chat-scroll" id="chatScroll">
+        <div class="chat-container" id="chatContainer"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div class="composer-inner">
+          <div class="composer-status-row">
+            <div class="composer-status-left" id="composerStatusLeft"></div>
+            <div id="composerContextTokens">Contesto: 0 tok</div>
+          </div>
+          <div class="composer-attachments" id="composerAttachments"></div>
+          <div class="composer-box" id="composerBox">
+            <input type="file" id="fileAttachInput" multiple accept="image/png,image/jpeg,image/webp,image/gif,.pdf,application/pdf,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.scss,.sql,.xml,.yaml,.yml,.sh,.log,.java,.c,.cpp,.rs,.go,.php,.rb" hidden>
+            <button class="attach-btn" id="attachBtn" type="button" title="Allega foto, PDF o file di codice/testo (anche drag & drop e incolla)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <textarea id="promptInput" rows="1" placeholder="Scrivi un messaggio, allega foto o PDF..."></textarea>
+            <button class="send-btn" id="sendBtn" type="button" aria-label="Invia messaggio">
+              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal: Selettore Modelli Gratuiti -->
+  <div class="modal-overlay" id="modelModal" role="dialog" aria-modal="true" aria-labelledby="modelModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="modelModalTitle">Seleziona Modello Gratuito</h2>
+        <button class="btn-icon" data-close="modelModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="tab-bar" id="modelProviderTabs">
+            <button class="tab-btn active" data-prov="all" type="button">Tutti</button>
+            <button class="tab-btn" data-prov="puter" type="button">Claude (Puter)</button>
+            <button class="tab-btn" data-prov="openrouter" type="button">OpenRouter (:free)</button>
+            <button class="tab-btn" data-prov="groq" type="button">Groq (Free Tier)</button>
+            <button class="tab-btn" data-prov="gemini" type="button">Google AI Studio</button>
+          </div>
+          <button class="btn-secondary" id="refreshModelsBtn" type="button">↻ Aggiorna liste live</button>
+        </div>
+
+        <input type="search" class="text-input" id="modelSearchInput" placeholder="Filtra per nome, ID o famiglia (es. llama, deepseek, gemini, qwen)...">
+
+        <div class="field-hint">
+          Sicurezza zero costi: su OpenRouter sono ammessi solo modelli con suffisso <code>:free</code> e prezzo pari a <code>0</code>; su Groq e Google AI Studio vengono mostrati solo i modelli del piano gratuito. Puoi cambiare modello in qualsiasi momento nella stessa chat mantenendo la cronologia.
+        </div>
+
+        <div class="model-list" id="modelList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Statistiche Utilizzo -->
+  <div class="modal-overlay" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="statsModalTitle">Statistiche Cumulative & Telemetria</h2>
+        <button class="btn-icon" data-close="statsModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body" id="statsModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="resetStatsBtn" type="button" style="color:var(--danger);border-color:rgba(239,68,68,0.35);">Azzera Statistiche</button>
+        <button class="btn-primary" data-close="statsModal" type="button">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Chiavi API -->
+  <div class="modal-overlay" id="keysModal" role="dialog" aria-modal="true" aria-labelledby="keysModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="keysModalTitle">Chiavi API Personali (Solo Locali)</h2>
+        <button class="btn-icon" data-close="keysModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint">
+          Le chiavi vengono salvate esclusivamente nel <code>localStorage</code> del tuo browser e inviate direttamente agli endpoint ufficiali dei provider.
+        </p>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>OpenRouter API Key</span>
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Ottieni chiave gratuita ↗</a>
+          </div>
+          <div class="input-row">
+            <input type="password" class="text-input" id="keyOpenRouter" placeholder="sk-or-v1-..." autocomplete="off">
+            <button class="btn-secondary toggle-vis" data-target="keyOpenRouter" type="button">Mostra</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Groq API Key</span>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Ottieni chiave gratuita ↗</a>
+          </div>
+          <div class="input-row">
+            <input type="password" class="text-input" id="keyGroq" placeholder="gsk_..." autocomplete="off">
+            <button class="btn-secondary toggle-vis" data-target="keyGroq" type="button">Mostra</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Google AI Studio (Gemini) API Key</span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Ottieni chiave gratuita ↗</a>
+          </div>
+          <div class="input-row">
+            <input type="password" class="text-input" id="keyGemini" placeholder="AIza..." autocomplete="off">
+            <button class="btn-secondary toggle-vis" data-target="keyGemini" type="button">Mostra</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);">
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Claude tramite Puter.js</span>
+            <span class="badge-free">NO API KEY</span>
+          </div>
+          <p class="field-hint">
+            I modelli Claude funzionano via SDK client-side Puter.js senza inserire alcuna chiave API: al primo invio ti verrà chiesto di accedere al tuo account Puter gratuito.
+          </p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span id="puterAuthStatus" class="field-hint">Stato Puter: verifica al primo utilizzo</span>
+            <button class="btn-secondary" id="puterSignInBtn" type="button">Accedi / Verifica Account Puter</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" data-close="keysModal" type="button">Annulla</button>
+        <button class="btn-primary" id="saveKeysBtn" type="button">Salva e Aggiorna Modelli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Parametri Tecnici -->
+  <div class="modal-overlay" id="paramsModal" role="dialog" aria-modal="true" aria-labelledby="paramsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="paramsModalTitle">Parametri Tecnici & System Prompt</h2>
+        <button class="btn-icon" data-close="paramsModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <div class="field-label">
+            <span>System Prompt</span>
+            <span class="field-hint">Istruzioni globali di ruolo</span>
+          </div>
+          <div class="preset-chips" id="presetChips"></div>
+          <textarea class="textarea-input" id="paramSystemPrompt" placeholder="Es. Sei un assistente tecnico preciso e sintetico..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Temperature</span>
+            <span class="field-hint">0 = deterministico · 1+ = creativo</span>
+          </div>
+          <div class="range-row">
+            <input type="range" id="paramTemp" min="0" max="2" step="0.05">
+            <span class="range-val" id="paramTempVal">0.70</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Top-P (Nucleus Sampling)</span>
+            <span class="field-hint">Massa di probabilità campionata</span>
+          </div>
+          <div class="range-row">
+            <input type="range" id="paramTopP" min="0.05" max="1" step="0.05">
+            <span class="range-val" id="paramTopPVal">1.00</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Max Output Tokens</span>
+            <span class="field-hint">Limite massimo token per risposta</span>
+          </div>
+          <div class="range-row">
+            <input type="range" id="paramMaxTokens" min="256" max="16384" step="256">
+            <span class="range-val" id="paramMaxTokensVal">4096</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="resetParamsBtn" type="button">Ripristina Default</button>
+        <button class="btn-primary" id="saveParamsBtn" type="button">Applica Parametri</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ispettore JSON -->
+  <div class="modal-overlay" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="jsonModalTitle">Ispettore Tecnico Payload JSON</h2>
+        <button class="btn-icon" data-close="jsonModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="tab-bar" id="jsonTabs">
+            <button class="tab-btn active" data-tab="request" type="button">Richiesta (Payload)</button>
+            <button class="tab-btn" data-tab="response" type="button">Risposta & Telemetria</button>
+          </div>
+          <button class="btn-secondary" id="copyJsonBtn" type="button">Copia JSON</button>
+        </div>
+        <pre class="json-pre" id="jsonPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Dati -->
+  <div class="modal-overlay" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="backupModalTitle">Backup & Gestione Dati Locali</h2>
+        <button class="btn-icon" data-close="backupModal" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint">
+          L'esportazione salva tutte le conversazioni, le statistiche e i parametri tecnici in un file JSON. Per sicurezza, le chiavi API non vengono incluse nel file esportato.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" id="exportBackupBtn" type="button">Esporta Backup (.json)</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            Importa Backup (.json)
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+          </label>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:13.5px;">Cancella tutte le chat</strong>
+            <div class="field-hint">Mantiene salvate le tue chiavi API e le preferenze.</div>
+          </div>
+          <button class="btn-secondary" id="clearChatsBtn" type="button" style="color:var(--danger);border-color:rgba(239,68,68,0.35);">Elimina Chat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Anteprima Foto (Lightbox) -->
+  <div class="modal-overlay" id="imagePreviewModal" role="dialog" aria-modal="true" aria-labelledby="imgPreviewTitle">
+    <div class="preview-modal-card">
+      <div class="modal-head">
+        <h2 id="imgPreviewTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;">Anteprima Foto</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn-secondary" id="imgPreviewZoomBtn" type="button">Zoom 100%</button>
+          <button class="btn-secondary" id="imgPreviewDownloadBtn" type="button">Scarica</button>
+          <button class="btn-icon" data-close="imagePreviewModal" type="button" aria-label="Chiudi">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="imgPreviewEl" class="lightbox-img" alt="Anteprima immagine">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Anteprima PDF & File -->
+  <div class="modal-overlay" id="filePreviewModal" role="dialog" aria-modal="true" aria-labelledby="filePreviewTitle">
+    <div class="preview-modal-card">
+      <div class="modal-head">
+        <h2 id="filePreviewTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;">Anteprima Documento</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn-secondary" id="filePreviewDownloadBtn" type="button">Scarica</button>
+          <button class="btn-icon" data-close="filePreviewModal" type="button" aria-label="Chiudi">✕</button>
+        </div>
+      </div>
+      <div class="preview-toolbar" id="pdfToolbar">
+        <div class="preview-toolbar-group">
+          <button class="mini-btn" id="pdfPrevPageBtn" type="button">◀ Prec</button>
+          <span id="pdfPageInfo" style="font-family:var(--font-mono);font-size:12px;">1 / 1</span>
+          <button class="mini-btn" id="pdfNextPageBtn" type="button">Succ ▶</button>
+        </div>
+        <div class="preview-toolbar-group">
+          <button class="mini-btn" id="pdfZoomOutBtn" type="button">−</button>
+          <span id="pdfZoomLabel" style="font-family:var(--font-mono);font-size:12px;">100%</span>
+          <button class="mini-btn" id="pdfZoomInBtn" type="button">+</button>
+          <button class="mini-btn accent" id="pdfViewModeBtn" type="button">Testo estratto</button>
+        </div>
+      </div>
+      <div class="pdf-canvas-stage" id="pdfCanvasStage">
+        <canvas id="pdfPreviewCanvas"></canvas>
+      </div>
+      <div class="pdf-text-stage" id="pdfTextStage">
+        <pre id="filePreviewTextPre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'aihub_standalone_v1';
+      const CATALOG_VERSION = 3;
+      const OBSOLETE_MODEL_RE = /^(gemini-(1\.0|1\.5)|models\/gemini-(1\.0|1\.5)|gemini-pro$|gemini-pro-vision|gemini-2\.0-flash-exp|gemma-2-|mixtral-8x7b|llama3-|deepseek-r1-0528)/i;
+
+      const PROVIDERS = {
+        puter: { label: 'Claude', badgeClass: 'prov-puter', keyField: null, short: 'CL', noKeyRequired: true },
+        openrouter: { label: 'OpenRouter', badgeClass: 'prov-openrouter', keyField: 'openrouter', short: 'OR' },
+        groq: { label: 'Groq', badgeClass: 'prov-groq', keyField: 'groq', short: 'GQ' },
+        gemini: { label: 'Gemini', badgeClass: 'prov-gemini', keyField: 'gemini', short: 'GM' }
+      };
+
+      const DEFAULT_MODELS = {
+        puter: [
+          { provider: 'puter', id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5 (Puter)', context: 200000, isFree: true, vision: true },
+          { provider: 'puter', id: 'claude-haiku-4-5', name: 'Claude Haiku 4.5 (Puter)', context: 200000, isFree: true, vision: true },
+          { provider: 'puter', id: 'claude-opus-4-5', name: 'Claude Opus 4.5 (Puter)', context: 200000, isFree: true, vision: true },
+          { provider: 'puter', id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5 (Puter)', context: 200000, isFree: true, vision: true },
+          { provider: 'puter', id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5 (Puter)', context: 200000, isFree: true, vision: true }
+        ],
+        openrouter: [
+          { provider: 'openrouter', id: 'openrouter/free', name: 'OpenRouter Free Auto-Router', context: 128000, isFree: true },
+          { provider: 'openrouter', id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'Llama 3.3 70B Instruct', context: 131072, isFree: true },
+          { provider: 'openrouter', id: 'google/gemma-3-27b-it:free', name: 'Gemma 3 27B IT', context: 131072, isFree: true, vision: true },
+          { provider: 'openrouter', id: 'qwen/qwen3-coder:free', name: 'Qwen 3 Coder', context: 262144, isFree: true }
+        ],
+        groq: [
+          { provider: 'groq', id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B Versatile', context: 131072, isFree: true },
+          { provider: 'groq', id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B Instant', context: 131072, isFree: true },
+          { provider: 'groq', id: 'meta-llama/llama-4-scout-17b-16e-instruct', name: 'Llama 4 Scout 17B', context: 131072, isFree: true, vision: true },
+          { provider: 'groq', id: 'qwen/qwen3-32b', name: 'Qwen 3 32B', context: 131072, isFree: true }
+        ],
+        gemini: [
+          { provider: 'gemini', id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen (Free Tier)', context: 1048576, isFree: true, vision: true },
+          { provider: 'gemini', id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (Free Tier)', context: 1048576, isFree: true, vision: true },
+          { provider: 'gemini', id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite (Free Tier)', context: 1048576, isFree: true, vision: true }
+        ]
+      };
+
+      const DEFAULT_PARAMS = {
+        systemPrompt: 'Sei un assistente tecnico esperto, preciso e chiaro. Rispondi nella lingua dell\'utente usando Markdown pulito, blocchi di codice ben formattati e, quando utile per spiegare flussi o architetture, genera diagrammi Mermaid racchiusi in ```mermaid.',
+        temperature: 0.7,
+        topP: 1.0,
+        maxTokens: 4096
+      };
+
+      const SYSTEM_PRESETS = [
+        { label: 'Tecnico + Schemi', prompt: DEFAULT_PARAMS.systemPrompt },
+        { label: 'Sviluppatore Senior', prompt: 'Sei un Senior Software Engineer. Fornisci soluzioni idiomatiche, sicure, modulari e prive di codice superfluo, spiegando i compromessi architetturali.' },
+        { label: 'Ultra Sintetico', prompt: 'Rispondi in modo diretto, schematico ed essenziale. Zero preamboli, vai subito al punto.' },
+        { label: 'Debug & Analisi', prompt: 'Analizza problemi tecnici identificando prima la causa radice, possibili edge case e verifiche concrete per confermare la soluzione.' }
+      ];
+
+      function createEmptyStats() {
+        return {
+          totalRequests: 0,
+          totalPromptTokens: 0,
+          totalOutputTokens: 0,
+          totalDurationMs: 0,
+          totalTtftMs: 0,
+          byProvider: {
+            puter: { requests: 0, promptTokens: 0, outputTokens: 0, totalMs: 0 },
+            openrouter: { requests: 0, promptTokens: 0, outputTokens: 0, totalMs: 0 },
+            groq: { requests: 0, promptTokens: 0, outputTokens: 0, totalMs: 0 },
+            gemini: { requests: 0, promptTokens: 0, outputTokens: 0, totalMs: 0 }
+          },
+          byModel: {}
+        };
+      }
+
+      const pdfMemoryStore = new Map();
+      let pdfViewerState = { doc: null, page: 1, numPages: 0, scale: 1.25, mode: 'pages', att: null };
+      let state = loadState();
+      let pendingAttachments = [];
+      let isGenerating = false;
+      let abortController = null;
+      let modelFilterProv = 'all';
+      let currentJsonInspect = null;
+      let currentJsonTab = 'request';
+      let mermaidRenderCounter = 0;
+
+      const els = {
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        menuToggleBtn: document.getElementById('menuToggleBtn'),
+        newChatBtn: document.getElementById('newChatBtn'),
+        chatSearchInput: document.getElementById('chatSearchInput'),
+        chatList: document.getElementById('chatList'),
+        sidebarStatsBadge: document.getElementById('sidebarStatsBadge'),
+        sidebarKeyDots: document.getElementById('sidebarKeyDots'),
+        modelTriggerBtn: document.getElementById('modelTriggerBtn'),
+        topProviderBadge: document.getElementById('topProviderBadge'),
+        topModelName: document.getElementById('topModelName'),
+        topExportMdBtn: document.getElementById('topExportMdBtn'),
+        topParamsBtn: document.getElementById('topParamsBtn'),
+        topTempReadout: document.getElementById('topTempReadout'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        chatScroll: document.getElementById('chatScroll'),
+        chatContainer: document.getElementById('chatContainer'),
+        composerStatusLeft: document.getElementById('composerStatusLeft'),
+        composerContextTokens: document.getElementById('composerContextTokens'),
+        composerAttachments: document.getElementById('composerAttachments'),
+        composerBox: document.getElementById('composerBox'),
+        fileAttachInput: document.getElementById('fileAttachInput'),
+        attachBtn: document.getElementById('attachBtn'),
+        promptInput: document.getElementById('promptInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        sendIcon: document.getElementById('sendIcon'),
+        // Modals
+        modelModal: document.getElementById('modelModal'),
+        modelProviderTabs: document.getElementById('modelProviderTabs'),
+        modelSearchInput: document.getElementById('modelSearchInput'),
+        refreshModelsBtn: document.getElementById('refreshModelsBtn'),
+        modelList: document.getElementById('modelList'),
+        statsModal: document.getElementById('statsModal'),
+        statsModalBody: document.getElementById('statsModalBody'),
+        resetStatsBtn: document.getElementById('resetStatsBtn'),
+        keysModal: document.getElementById('keysModal'),
+        keyOpenRouter: document.getElementById('keyOpenRouter'),
+        keyGroq: document.getElementById('keyGroq'),
+        keyGemini: document.getElementById('keyGemini'),
+        puterAuthStatus: document.getElementById('puterAuthStatus'),
+        puterSignInBtn: document.getElementById('puterSignInBtn'),
+        saveKeysBtn: document.getElementById('saveKeysBtn'),
+        paramsModal: document.getElementById('paramsModal'),
+        presetChips: document.getElementById('presetChips'),
+        paramSystemPrompt: document.getElementById('paramSystemPrompt'),
+        paramTemp: document.getElementById('paramTemp'),
+        paramTempVal: document.getElementById('paramTempVal'),
+        paramTopP: document.getElementById('paramTopP'),
+        paramTopPVal: document.getElementById('paramTopPVal'),
+        paramMaxTokens: document.getElementById('paramMaxTokens'),
+        paramMaxTokensVal: document.getElementById('paramMaxTokensVal'),
+        resetParamsBtn: document.getElementById('resetParamsBtn'),
+        saveParamsBtn: document.getElementById('saveParamsBtn'),
+        jsonModal: document.getElementById('jsonModal'),
+        jsonTabs: document.getElementById('jsonTabs'),
+        jsonPre: document.getElementById('jsonPre'),
+        copyJsonBtn: document.getElementById('copyJsonBtn'),
+        backupModal: document.getElementById('backupModal'),
+        exportBackupBtn: document.getElementById('exportBackupBtn'),
+        importBackupInput: document.getElementById('importBackupInput'),
+        clearChatsBtn: document.getElementById('clearChatsBtn'),
+        imagePreviewModal: document.getElementById('imagePreviewModal'),
+        imgPreviewTitle: document.getElementById('imgPreviewTitle'),
+        imgPreviewEl: document.getElementById('imgPreviewEl'),
+        imgPreviewZoomBtn: document.getElementById('imgPreviewZoomBtn'),
+        imgPreviewDownloadBtn: document.getElementById('imgPreviewDownloadBtn'),
+        filePreviewModal: document.getElementById('filePreviewModal'),
+        filePreviewTitle: document.getElementById('filePreviewTitle'),
+        filePreviewDownloadBtn: document.getElementById('filePreviewDownloadBtn'),
+        pdfToolbar: document.getElementById('pdfToolbar'),
+        pdfPrevPageBtn: document.getElementById('pdfPrevPageBtn'),
+        pdfPageInfo: document.getElementById('pdfPageInfo'),
+        pdfNextPageBtn: document.getElementById('pdfNextPageBtn'),
+        pdfZoomOutBtn: document.getElementById('pdfZoomOutBtn'),
+        pdfZoomLabel: document.getElementById('pdfZoomLabel'),
+        pdfZoomInBtn: document.getElementById('pdfZoomInBtn'),
+        pdfViewModeBtn: document.getElementById('pdfViewModeBtn'),
+        pdfCanvasStage: document.getElementById('pdfCanvasStage'),
+        pdfPreviewCanvas: document.getElementById('pdfPreviewCanvas'),
+        pdfTextStage: document.getElementById('pdfTextStage'),
+        filePreviewTextPre: document.getElementById('filePreviewTextPre'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // Utilities
+      function uid() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function estimateTokens(text) {
+        if (!text) return 0;
+        return Math.max(1, Math.ceil(String(text).length / 4));
+      }
+
+      function formatTime(ts) {
+        try {
+          return new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+      }
+
+      function formatCompactNumber(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+        if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+        return Number(n || 0).toLocaleString('it-IT');
+      }
+
+      function formatContext(ctx) {
+        if (!ctx) return '';
+        if (ctx >= 1000000) return (ctx / 1000000).toFixed(1).replace(/\.0$/, '') + 'M ctx';
+        if (ctx >= 1000) return Math.round(ctx / 1000) + 'k ctx';
+        return ctx + ' ctx';
+      }
+
+      function showToast(msg, type = 'info') {
+        const div = document.createElement('div');
+        div.className = 'toast ' + type;
+        div.textContent = msg;
+        els.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => div.remove(), 220);
+        }, 3200);
+      }
+
+      function isObsoleteModelId(id) {
+        return OBSOLETE_MODEL_RE.test(String(id || '').trim());
+      }
+
+      function filterActiveModels(list) {
+        return (list || []).filter(m => m && m.id && !isObsoleteModelId(m.id));
+      }
+
+      function loadState() {
+        const fallback = {
+          catalogVersion: CATALOG_VERSION,
+          chats: [],
+          activeChatId: null,
+          keys: { openrouter: '', groq: '', gemini: '' },
+          activeModel: { provider: 'openrouter', id: 'openrouter/free' },
+          params: { ...DEFAULT_PARAMS },
+          theme: 'dark',
+          stats: createEmptyStats(),
+          liveModels: {
+            puter: [...DEFAULT_MODELS.puter],
+            openrouter: [...DEFAULT_MODELS.openrouter],
+            groq: [...DEFAULT_MODELS.groq],
+            gemini: [...DEFAULT_MODELS.gemini]
+          }
+        };
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return ensureInitialChat(fallback);
+          const parsed = JSON.parse(raw);
+          const isOldCatalog = parsed.catalogVersion !== CATALOG_VERSION;
+
+          const cleanPt = isOldCatalog ? [] : filterActiveModels(parsed.liveModels?.puter);
+          const cleanOr = isOldCatalog ? [] : filterActiveModels(parsed.liveModels?.openrouter);
+          const cleanGq = isOldCatalog ? [] : filterActiveModels(parsed.liveModels?.groq);
+          const cleanGm = isOldCatalog ? [] : filterActiveModels(parsed.liveModels?.gemini);
+
+          let activeModel = parsed.activeModel || fallback.activeModel;
+          if (!activeModel || isObsoleteModelId(activeModel.id)) {
+            activeModel = { ...fallback.activeModel };
+          }
+
+          const merged = {
+            ...fallback,
+            ...parsed,
+            catalogVersion: CATALOG_VERSION,
+            keys: { ...fallback.keys, ...(parsed.keys || {}) },
+            params: { ...DEFAULT_PARAMS, ...(parsed.params || {}) },
+            activeModel,
+            stats: normalizeStats(parsed.stats),
+            liveModels: {
+              puter: cleanPt.length ? cleanPt : [...DEFAULT_MODELS.puter],
+              openrouter: cleanOr.length ? cleanOr : [...DEFAULT_MODELS.openrouter],
+              groq: cleanGq.length ? cleanGq : [...DEFAULT_MODELS.groq],
+              gemini: cleanGm.length ? cleanGm : [...DEFAULT_MODELS.gemini]
+            },
+            chats: Array.isArray(parsed.chats) ? parsed.chats : []
+          };
+          if (merged.stats.totalRequests === 0 && merged.chats.length > 0) {
+            backfillStatsFromChats(merged);
+          }
+          return ensureInitialChat(merged);
+        } catch (_) {
+          return ensureInitialChat(fallback);
+        }
+      }
+
+      function normalizeStats(rawStats) {
+        const base = createEmptyStats();
+        if (!rawStats || typeof rawStats !== 'object') return base;
+        base.totalRequests = rawStats.totalRequests || 0;
+        base.totalPromptTokens = rawStats.totalPromptTokens || 0;
+        base.totalOutputTokens = rawStats.totalOutputTokens || 0;
+        base.totalDurationMs = rawStats.totalDurationMs || 0;
+        base.totalTtftMs = rawStats.totalTtftMs || 0;
+        if (rawStats.byProvider) {
+          for (const k of ['puter', 'openrouter', 'groq', 'gemini']) {
+            if (rawStats.byProvider[k]) {
+              base.byProvider[k] = { ...base.byProvider[k], ...rawStats.byProvider[k] };
+            }
+          }
+        }
+        if (rawStats.byModel && typeof rawStats.byModel === 'object') {
+          base.byModel = rawStats.byModel;
+        }
+        return base;
+      }
+
+      function backfillStatsFromChats(st) {
+        for (const chat of st.chats) {
+          for (const msg of (chat.messages || [])) {
+            if (msg.role === 'assistant' && !msg.isError && msg.telemetry) {
+              applyTelemetryToStats(st.stats, msg.provider, msg.modelId, msg.modelName || msg.modelId, msg.telemetry);
+            }
+          }
+        }
+      }
+
+      function applyTelemetryToStats(statsObj, provider, modelId, modelName, t) {
+        if (!t) return;
+        const pTok = Number(t.promptTokens || 0);
+        const oTok = Number(t.outputTokens || 0);
+        const dur = Number(t.totalMs || 0);
+        const ttft = Number(t.ttftMs || 0);
+
+        statsObj.totalRequests += 1;
+        statsObj.totalPromptTokens += pTok;
+        statsObj.totalOutputTokens += oTok;
+        statsObj.totalDurationMs += dur;
+        statsObj.totalTtftMs += ttft;
+
+        if (statsObj.byProvider[provider]) {
+          statsObj.byProvider[provider].requests += 1;
+          statsObj.byProvider[provider].promptTokens += pTok;
+          statsObj.byProvider[provider].outputTokens += oTok;
+          statsObj.byProvider[provider].totalMs += dur;
+        }
+
+        const key = `${provider}::${modelId}`;
+        if (!statsObj.byModel[key]) {
+          statsObj.byModel[key] = {
+            provider,
+            modelId,
+            name: modelName || modelId,
+            requests: 0,
+            promptTokens: 0,
+            outputTokens: 0,
+            totalMs: 0
+          };
+        }
+        const mEntry = statsObj.byModel[key];
+        mEntry.requests += 1;
+        mEntry.promptTokens += pTok;
+        mEntry.outputTokens += oTok;
+        mEntry.totalMs += dur;
+      }
+
+      function ensureInitialChat(st) {
+        if (!st.chats.length) {
+          const id = uid();
+          st.chats.push({
+            id,
+            title: 'Nuova conversazione',
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            messages: []
+          });
+          st.activeChatId = id;
+        } else if (!st.activeChatId || !st.chats.some(c => c.id === st.activeChatId)) {
+          st.activeChatId = st.chats[0].id;
+        }
+        return st;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {
+          showToast('Spazio localStorage quasi pieno: esporta un backup ed elimina vecchie chat/immagini.', 'warn');
+        }
+      }
+
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      }
+
+      function getAllModelsFlat() {
+        return [
+          ...(state.liveModels.puter || []),
+          ...(state.liveModels.openrouter || []),
+          ...(state.liveModels.groq || []),
+          ...(state.liveModels.gemini || [])
+        ];
+      }
+
+      function findModelObj(provider, id) {
+        const list = state.liveModels[provider] || DEFAULT_MODELS[provider] || [];
+        return list.find(m => m.id === id) || {
+          provider,
+          id,
+          name: id,
+          isFree: isModelVerifiedFree(provider, id),
+          vision: supportsVisionHeuristic(provider, id)
+        };
+      }
+
+      function supportsVisionHeuristic(provider, id) {
+        if (provider === 'puter') return true;
+        if (provider === 'gemini') return /gemini-/i.test(id);
+        return /vision|vl|scout|maverick|gemma-3|gemini|pixtral|llava/i.test(id);
+      }
+
+      function isModelVerifiedFree(provider, id, rawPricing) {
+        if (provider === 'openrouter') {
+          if (rawPricing) {
+            const pPrompt = parseFloat(rawPricing.prompt ?? '1');
+            const pComp = parseFloat(rawPricing.completion ?? '1');
+            const pReq = parseFloat(rawPricing.request ?? '0');
+            return (id.endsWith(':free') || id === 'openrouter/free') && pPrompt === 0 && pComp === 0 && pReq === 0;
+          }
+          return id.endsWith(':free') || id === 'openrouter/free';
+        }
+        if (provider === 'puter') return true;
+        if (provider === 'groq') return true;
+        if (provider === 'gemini') return true;
+        return false;
+      }
+
+      // Markdown, Mermaid & PDF.js Setup
+      function configureRichRenderers() {
+        if (window.marked) {
+          window.marked.setOptions({
+            gfm: true,
+            breaks: true
+          });
+        }
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        configureMermaidTheme();
+      }
+
+      function configureMermaidTheme() {
+        if (!window.mermaid) return;
+        try {
+          window.mermaid.initialize({
+            startOnLoad: false,
+            theme: state.theme === 'dark' ? 'dark' : 'default',
+            securityLevel: 'strict',
+            suppressErrorRendering: true,
+            flowchart: { useMaxWidth: true, htmlLabels: true }
+          });
+        } catch (_) {}
+      }
+
+      function renderMarkdownSafe(text) {
+        if (!text) return '';
+        if (window.marked && window.DOMPurify) {
+          const rawHtml = window.marked.parse(text);
+          return window.DOMPurify.sanitize(rawHtml, { USE_PROFILES: { html: true } });
+        }
+        return '<p>' + escapeHtml(text).replace(/\n/g, '<br>') + '</p>';
+      }
+
+      function enhanceRichBlocks(containerEl, isStreamingNow = false) {
+        // Wrap tables for horizontal mobile scrolling
+        containerEl.querySelectorAll('table').forEach(tbl => {
+          if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'table-scroll-wrap';
+          tbl.parentNode.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        });
+
+        const pres = containerEl.querySelectorAll('pre');
+        pres.forEach(pre => {
+          if (pre.closest('.code-block-wrap') || pre.closest('.mermaid-card')) return;
+          const code = pre.querySelector('code');
+          let lang = 'code';
+          if (code) {
+            const langClass = Array.from(code.classList).find(c => c.startsWith('language-'));
+            if (langClass) lang = langClass.replace('language-', '').toLowerCase();
+          }
+
+          // Render Mermaid diagrams cleanly once streaming finishes
+          if (!isStreamingNow && (lang === 'mermaid' || lang === 'mmd') && window.mermaid && code) {
+            const source = code.textContent.trim();
+            if (source) {
+              upgradePreToMermaidCard(pre, source);
+              return;
+            }
+          }
+
+          if (code && window.hljs) {
+            try {
+              window.hljs.highlightElement(code);
+            } catch (_) {}
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block-wrap';
+          const head = document.createElement('div');
+          head.className = 'code-block-head';
+          const span = document.createElement('span');
+          span.textContent = lang;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy-btn';
+          btn.textContent = 'Copia';
+          btn.addEventListener('click', () => {
+            const raw = code ? code.textContent : pre.textContent;
+            copyToClipboard(raw, btn);
+          });
+          head.appendChild(span);
+          head.appendChild(btn);
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(head);
+          wrap.appendChild(pre);
+        });
+      }
+
+      async function upgradePreToMermaidCard(preEl, source) {
+        const card = document.createElement('div');
+        card.className = 'mermaid-card';
+
+        const head = document.createElement('div');
+        head.className = 'mermaid-head';
+        head.innerHTML = `
+          <span>◆ Schema Mermaid</span>
+          <div class="mermaid-head-actions">
+            <button type="button" class="mini-btn mmd-toggle-btn">Codice</button>
+            <button type="button" class="mini-btn mmd-copy-btn">Copia</button>
+            <button type="button" class="mini-btn mmd-svg-btn">Scarica SVG</button>
+          </div>
+        `;
+
+        const renderArea = document.createElement('div');
+        renderArea.className = 'mermaid-render-area';
+        renderArea.textContent = 'Rendering schema...';
+
+        const sourcePre = document.createElement('pre');
+        sourcePre.className = 'mermaid-source-area';
+        sourcePre.textContent = source;
+
+        card.appendChild(head);
+        card.appendChild(renderArea);
+        card.appendChild(sourcePre);
+
+        if (!preEl.parentNode) return;
+        preEl.parentNode.replaceChild(card, preEl);
+
+        const toggleBtn = head.querySelector('.mmd-toggle-btn');
+        const copyBtn = head.querySelector('.mmd-copy-btn');
+        const svgBtn = head.querySelector('.mmd-svg-btn');
+
+        toggleBtn.addEventListener('click', () => {
+          const showingSrc = card.classList.toggle('show-source');
+          toggleBtn.textContent = showingSrc ? 'Schema' : 'Codice';
+        });
+        copyBtn.addEventListener('click', () => copyToClipboard(source, copyBtn));
+
+        try {
+          configureMermaidTheme();
+          await window.mermaid.parse(source);
+          const renderId = 'mmd-svg-' + (++mermaidRenderCounter);
+          const { svg } = await window.mermaid.render(renderId, source);
+          renderArea.innerHTML = svg;
+
+          svgBtn.addEventListener('click', () => {
+            const blob = new Blob([svg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `schema-mermaid-${Date.now()}.svg`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+        } catch (_) {
+          // Graceful fallback to source code if diagram syntax has an LLM typo
+          card.classList.add('show-source');
+          head.querySelector('span').textContent = '◆ Mermaid (anteprima non valida — mostrato codice)';
+          toggleBtn.style.display = 'none';
+          svgBtn.style.display = 'none';
+        }
+      }
+
+      function copyToClipboard(text, btnEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (btnEl) {
+              const prev = btnEl.textContent;
+              btnEl.textContent = 'Copiato!';
+              setTimeout(() => { btnEl.textContent = prev; }, 1400);
+            } else {
+              showToast('Copiato negli appunti', 'success');
+            }
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copiato negli appunti', 'success');
+        } catch (_) {
+          showToast('Impossibile copiare automaticamente', 'warn');
+        }
+        ta.remove();
+      }
+
+      // Attachments & In-Chat Previews (Photos, PDFs, Text/Code)
+      async function handleFilesSelected(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        for (const file of files) {
+          if (pendingAttachments.length >= 4) {
+            showToast('Massimo 4 allegati per messaggio.', 'warn');
+            break;
+          }
+
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+          if (file.type.startsWith('image/')) {
+            try {
+              const compressed = await compressImageToDataUrl(file);
+              pendingAttachments.push({
+                id: uid(),
+                type: 'image',
+                name: file.name,
+                size: file.size,
+                mimeType: compressed.mimeType,
+                dataUrl: compressed.dataUrl,
+                base64: compressed.base64
+              });
+            } catch (err) {
+              showToast(`Immagine non leggibile (${file.name}): ${err.message}`, 'error');
+            }
+          } else if (isPdf) {
+            if (file.size > 15 * 1024 * 1024) {
+              showToast(`PDF troppo grande (${file.name}, max 15 MB).`, 'warn');
+              continue;
+            }
+            try {
+              const attId = uid();
+              const arrayBuf = await file.arrayBuffer();
+              const uint8 = new Uint8Array(arrayBuf);
+              pdfMemoryStore.set(attId, uint8);
+
+              const pdfMeta = await extractPdfInfo(uint8);
+              let dataUrl = null;
+              let base64 = null;
+              if (file.size <= 1200 * 1024) {
+                dataUrl = await readFileAsDataUrl(file);
+                base64 = dataUrl.split(',')[1] || '';
+              }
+
+              pendingAttachments.push({
+                id: attId,
+                type: 'pdf',
+                name: file.name,
+                size: file.size,
+                pageCount: pdfMeta.pageCount,
+                extractedText: pdfMeta.extractedText,
+                dataUrl,
+                base64
+              });
+            } catch (err) {
+              showToast(`Impossibile leggere il PDF (${file.name}): ${err.message}`, 'error');
+            }
+          } else {
+            if (file.size > 220 * 1024) {
+              showToast(`File troppo grande (${file.name}, max 220 KB per testo).`, 'warn');
+              continue;
+            }
+            try {
+              const textContent = await readFileAsText(file);
+              pendingAttachments.push({
+                id: uid(),
+                type: 'text',
+                name: file.name,
+                size: file.size,
+                content: textContent
+              });
+            } catch (err) {
+              showToast(`Impossibile leggere ${file.name}.`, 'error');
+            }
+          }
+        }
+        renderPendingAttachments();
+        renderComposerStatus();
+      }
+
+      function readFileAsText(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Errore lettura file'));
+          reader.readAsText(file);
+        });
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Errore lettura dati'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function dataUrlToUint8Array(dataUrl) {
+        const b64 = (dataUrl || '').split(',')[1] || '';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function extractPdfInfo(uint8Bytes) {
+        if (!window.pdfjsLib) {
+          return { pageCount: 0, extractedText: '' };
+        }
+        try {
+          const pdf = await window.pdfjsLib.getDocument({ data: uint8Bytes.slice() }).promise;
+          const maxPages = Math.min(pdf.numPages, 40);
+          const chunks = [];
+          let totalLen = 0;
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            const pageText = tc.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (pageText) {
+              const entry = `[Pagina ${p}]\n${pageText}`;
+              chunks.push(entry);
+              totalLen += entry.length;
+              if (totalLen > 60000) break;
+            }
+          }
+          return {
+            pageCount: pdf.numPages,
+            extractedText: chunks.join('\n\n').slice(0, 60000)
+          };
+        } catch (_) {
+          return { pageCount: 0, extractedText: '' };
+        }
+      }
+
+      function openAttachmentPreview(att) {
+        if (!att) return;
+        if (att.type === 'image') {
+          openImagePreview(att);
+        } else {
+          openFilePreview(att);
+        }
+      }
+
+      function openImagePreview(att) {
+        els.imgPreviewTitle.textContent = att.name || 'Anteprima Foto';
+        els.imgPreviewEl.src = att.dataUrl;
+        els.imgPreviewEl.classList.remove('zoomed');
+        els.imgPreviewZoomBtn.textContent = 'Zoom 100%';
+        els.imgPreviewDownloadBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = att.dataUrl;
+          a.download = att.name || 'immagine.jpg';
+          a.click();
+        };
+        openModal('imagePreviewModal');
+      }
+
+      async function openFilePreview(att) {
+        els.filePreviewTitle.textContent = att.name || 'Documento';
+        pdfViewerState.att = att;
+
+        if (att.type === 'text') {
+          els.pdfToolbar.style.display = 'none';
+          els.pdfCanvasStage.style.display = 'none';
+          els.pdfTextStage.style.display = 'block';
+          els.filePreviewTextPre.textContent = att.content || '';
+          els.filePreviewDownloadBtn.onclick = () => {
+            const blob = new Blob([att.content || ''], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = att.name || 'file.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+          openModal('filePreviewModal');
+          return;
+        }
+
+        // PDF Mode
+        els.pdfToolbar.style.display = 'flex';
+        els.filePreviewTextPre.textContent = att.extractedText || '(Nessun testo selezionabile trovato: il PDF potrebbe contenere solo immagini scansionate.)';
+
+        let bytes = pdfMemoryStore.get(att.id);
+        if (!bytes && att.dataUrl) {
+          try {
+            bytes = dataUrlToUint8Array(att.dataUrl);
+            pdfMemoryStore.set(att.id, bytes);
+          } catch (_) {}
+        }
+
+        els.filePreviewDownloadBtn.onclick = () => {
+          if (att.dataUrl) {
+            const a = document.createElement('a');
+            a.href = att.dataUrl;
+            a.download = att.name || 'documento.pdf';
+            a.click();
+          } else if (bytes) {
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = att.name || 'documento.pdf';
+            a.click();
+            URL.revokeObjectURL(url);
+          } else {
+            showToast('File binario non più in cache dopo il ricaricamento (>1.2 MB).', 'warn');
+          }
+        };
+
+        openModal('filePreviewModal');
+
+        if (bytes && window.pdfjsLib) {
+          try {
+            pdfViewerState.doc = await window.pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            pdfViewerState.page = 1;
+            pdfViewerState.numPages = pdfViewerState.doc.numPages;
+            pdfViewerState.scale = 1.25;
+            setPdfViewMode('pages');
+            await renderPdfPage();
+            return;
+          } catch (_) {}
+        }
+
+        pdfViewerState.doc = null;
+        pdfViewerState.numPages = att.pageCount || 0;
+        setPdfViewMode('text');
+      }
+
+      function setPdfViewMode(mode) {
+        pdfViewerState.mode = mode;
+        const showPages = mode === 'pages' && Boolean(pdfViewerState.doc);
+        els.pdfCanvasStage.style.display = showPages ? 'flex' : 'none';
+        els.pdfTextStage.style.display = showPages ? 'none' : 'block';
+        els.pdfViewModeBtn.textContent = showPages ? 'Testo estratto' : 'Anteprima Pagine';
+        els.pdfViewModeBtn.disabled = !pdfViewerState.doc;
+        els.pdfPrevPageBtn.disabled = !showPages || pdfViewerState.page <= 1;
+        els.pdfNextPageBtn.disabled = !showPages || pdfViewerState.page >= pdfViewerState.numPages;
+        els.pdfZoomOutBtn.disabled = !showPages;
+        els.pdfZoomInBtn.disabled = !showPages;
+        els.pdfPageInfo.textContent = pdfViewerState.doc ? `${pdfViewerState.page} / ${pdfViewerState.numPages}` : 'Testo';
+        els.pdfZoomLabel.textContent = Math.round(pdfViewerState.scale * 100) + '%';
+      }
+
+      async function renderPdfPage() {
+        if (!pdfViewerState.doc) return;
+        const page = await pdfViewerState.doc.getPage(pdfViewerState.page);
+        const viewport = page.getViewport({ scale: pdfViewerState.scale });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = els.pdfPreviewCanvas;
+        const ctx = canvas.getContext('2d');
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = Math.floor(viewport.width) + 'px';
+        canvas.style.height = Math.floor(viewport.height) + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        setPdfViewMode('pages');
+      }
+
+      function compressImageToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Lettura fallita'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Formato immagine non supportato'));
+            img.onload = () => {
+              const maxDim = 1280;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const outMime = file.type === 'image/png' && file.size < 250000 ? 'image/png' : 'image/jpeg';
+              const dataUrl = canvas.toDataURL(outMime, 0.84);
+              const base64 = dataUrl.split(',')[1] || '';
+              resolve({ mimeType: outMime, dataUrl, base64 });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPendingAttachments() {
+        els.composerAttachments.innerHTML = '';
+        els.composerAttachments.classList.toggle('has-items', pendingAttachments.length > 0);
+        for (const att of pendingAttachments) {
+          const chip = document.createElement('div');
+          chip.className = 'att-chip';
+          chip.title = 'Tocca per vedere l\'anteprima';
+          if (att.type === 'image') {
+            chip.innerHTML = `
+              <img src="${att.dataUrl}" alt="${escapeHtml(att.name)}">
+              <span class="att-chip-name">${escapeHtml(att.name)}</span>
+              <button type="button" class="att-remove" title="Rimuovi">✕</button>
+            `;
+          } else if (att.type === 'pdf') {
+            const pages = att.pageCount ? `${att.pageCount} pag · ` : '';
+            chip.innerHTML = `
+              <span>📕</span>
+              <span class="att-chip-name">${escapeHtml(att.name)} (${pages}${formatBytes(att.size)})</span>
+              <button type="button" class="att-remove" title="Rimuovi">✕</button>
+            `;
+          } else {
+            chip.innerHTML = `
+              <span>📄</span>
+              <span class="att-chip-name">${escapeHtml(att.name)} (${formatBytes(att.size)})</span>
+              <button type="button" class="att-remove" title="Rimuovi">✕</button>
+            `;
+          }
+          chip.addEventListener('click', (e) => {
+            if (e.target.closest('.att-remove')) return;
+            openAttachmentPreview(att);
+          });
+          chip.querySelector('.att-remove').addEventListener('click', (e) => {
+            e.stopPropagation();
+            pdfMemoryStore.delete(att.id);
+            pendingAttachments = pendingAttachments.filter(a => a.id !== att.id);
+            renderPendingAttachments();
+            renderComposerStatus();
+          });
+          els.composerAttachments.appendChild(chip);
+        }
+      }
+
+      function ensureValidActiveModelForProvider(provider) {
+        const list = state.liveModels[provider] || [];
+        if (state.activeModel.provider === provider && list.length > 0) {
+          const stillExists = list.some(m => m.id === state.activeModel.id);
+          if (!stillExists) {
+            state.activeModel = { provider, id: list[0].id };
+          }
+        }
+      }
+
+      // Live Model Fetching (Strict Free Filtering + Obsolete Purge)
+      async function fetchOpenRouterFreeModels(silent = false) {
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/models');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const list = (data.data || [])
+            .filter(m => isModelVerifiedFree('openrouter', m.id, m.pricing) && !isObsoleteModelId(m.id))
+            .map(m => {
+              const modalities = m.architecture?.input_modalities || [];
+              return {
+                provider: 'openrouter',
+                id: m.id,
+                name: (m.name || m.id).replace(/\s*\(free\)\s*/i, '').trim(),
+                context: m.context_length || null,
+                isFree: true,
+                vision: modalities.includes('image') || supportsVisionHeuristic('openrouter', m.id)
+              };
+            })
+            .sort((a, b) => {
+              if (a.id === 'openrouter/free') return -1;
+              if (b.id === 'openrouter/free') return 1;
+              return a.name.localeCompare(b.name);
+            });
+          if (list.length > 0) {
+            state.liveModels.openrouter = list;
+            ensureValidActiveModelForProvider('openrouter');
+            saveState();
+            if (!silent) showToast(`OpenRouter: trovati ${list.length} modelli gratuiti`, 'success');
+          }
+        } catch (err) {
+          if (!silent) showToast('Errore aggiornamento OpenRouter: ' + err.message, 'warn');
+        }
+      }
+
+      async function fetchGroqFreeModels(silent = false) {
+        const key = state.keys.groq?.trim();
+        if (!key) return;
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/models', {
+            headers: { 'Authorization': 'Bearer ' + key }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const excluded = /whisper|tts|playai|guard|distil-whisper|orpheus|allam/i;
+          const list = (data.data || [])
+            .filter(m => m.active !== false && !excluded.test(m.id) && !isObsoleteModelId(m.id))
+            .map(m => ({
+              provider: 'groq',
+              id: m.id,
+              name: m.id,
+              context: m.context_window || null,
+              isFree: true,
+              vision: supportsVisionHeuristic('groq', m.id)
+            }))
+            .sort((a, b) => a.id.localeCompare(b.id));
+          if (list.length > 0) {
+            state.liveModels.groq = list;
+            ensureValidActiveModelForProvider('groq');
+            saveState();
+            if (!silent) showToast(`Groq: aggiornati ${list.length} modelli gratuiti`, 'success');
+          }
+        } catch (err) {
+          if (!silent) showToast('Errore aggiornamento Groq: ' + err.message, 'warn');
+        }
+      }
+
+      async function fetchGeminiFreeModels(silent = false) {
+        const key = state.keys.gemini?.trim();
+        if (!key) return;
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const excluded = /embedding|imagen|veo|tts|aqa|robotics|computer-use|native-audio|image-generation|bison|gecko|learnlm|-(001|002)$/i;
+          const paidOnly = /^gemini-.*-pro($|-)|^gemini-.*-ultra/i;
+          const list = (data.models || [])
+            .filter(m => {
+              const id = (m.name || '').replace(/^models\//, '');
+              const methods = m.supportedGenerationMethods || [];
+              const desc = m.description || '';
+              const isDeprecated = /deprecated|discontinued|shut down/i.test(desc);
+              return methods.includes('generateContent') && !excluded.test(id) && !paidOnly.test(id) && !isObsoleteModelId(id) && !isDeprecated;
+            })
+            .map(m => {
+              const id = m.name.replace(/^models\//, '');
+              return {
+                provider: 'gemini',
+                id,
+                name: m.displayName || id,
+                context: m.inputTokenLimit || null,
+                isFree: true,
+                vision: /gemini-/i.test(id)
+              };
+            })
+            .sort((a, b) => b.id.localeCompare(a.id));
+          if (list.length > 0) {
+            state.liveModels.gemini = list;
+            ensureValidActiveModelForProvider('gemini');
+            saveState();
+            if (!silent) showToast(`Gemini: aggiornati ${list.length} modelli Free Tier`, 'success');
+          }
+        } catch (err) {
+          if (!silent) showToast('Errore aggiornamento Gemini: ' + err.message, 'warn');
+        }
+      }
+
+      async function fetchPuterClaudeModels(silent = false) {
+        if (!window.puter?.ai?.listModels) return;
+        try {
+          let raw = await window.puter.ai.listModels('anthropic');
+          if (!Array.isArray(raw) || !raw.length) {
+            raw = await window.puter.ai.listModels();
+          }
+          if (!Array.isArray(raw)) return;
+          const list = raw
+            .map(item => {
+              const id = typeof item === 'string' ? item : (item?.id || item?.name || '');
+              const name = typeof item === 'string' ? item : (item?.name || item?.id || id);
+              return {
+                provider: 'puter',
+                id,
+                name: `${name} (Puter)`,
+                context: item?.context_length || item?.max_tokens || 200000,
+                isFree: true,
+                vision: true
+              };
+            })
+            .filter(m => m.id && /claude/i.test(m.id) && !isObsoleteModelId(m.id));
+          if (list.length > 0) {
+            state.liveModels.puter = list;
+            ensureValidActiveModelForProvider('puter');
+            saveState();
+            if (!silent) showToast(`Claude (Puter): aggiornati ${list.length} modelli`, 'success');
+          }
+        } catch (_) {}
+      }
+
+      async function refreshAllModels(silent = false) {
+        els.refreshModelsBtn.disabled = true;
+        els.refreshModelsBtn.textContent = 'Aggiornamento...';
+        await Promise.all([
+          fetchPuterClaudeModels(silent),
+          fetchOpenRouterFreeModels(silent),
+          fetchGroqFreeModels(silent),
+          fetchGeminiFreeModels(silent)
+        ]);
+        els.refreshModelsBtn.disabled = false;
+        els.refreshModelsBtn.textContent = '↻ Aggiorna liste live';
+        renderTopbar();
+        if (!getActiveChat().messages.length) renderMessages();
+        if (els.modelModal.classList.contains('open')) {
+          renderModelList();
+        }
+      }
+
+      // Conversation History & Attachment Payload Formatting
+      function buildCleanHistory(messages) {
+        return messages
+          .filter(m => !m.isError && ((m.content && m.content.trim() !== '') || (m.attachments && m.attachments.length > 0)))
+          .map(m => ({
+            role: m.role,
+            content: m.content || '',
+            attachments: Array.isArray(m.attachments) ? m.attachments : []
+          }));
+      }
+
+      function composeUserTextWithFileAttachments(msg) {
+        let text = msg.content || '';
+        const textFiles = (msg.attachments || []).filter(a => a.type === 'text');
+        for (const tf of textFiles) {
+          const ext = tf.name.includes('.') ? tf.name.split('.').pop() : '';
+          text += `\n\n--- File allegato: ${tf.name} ---\n\`\`\`${ext}\n${tf.content}\n\`\`\``;
+        }
+        const pdfFiles = (msg.attachments || []).filter(a => a.type === 'pdf');
+        for (const pf of pdfFiles) {
+          const body = pf.extractedText ? pf.extractedText : '(PDF senza testo selezionabile)';
+          text += `\n\n--- PDF allegato: ${pf.name} (${pf.pageCount || '?'} pagine) ---\n${body}`;
+        }
+        return text.trim();
+      }
+
+      function buildOpenAIMessages(history, systemPrompt) {
+        const out = [];
+        if (systemPrompt && systemPrompt.trim()) {
+          out.push({ role: 'system', content: systemPrompt.trim() });
+        }
+        for (const msg of history) {
+          if (msg.role === 'user') {
+            const fullText = composeUserTextWithFileAttachments(msg);
+            const images = (msg.attachments || []).filter(a => a.type === 'image');
+            if (images.length > 0) {
+              const parts = [];
+              if (fullText) parts.push({ type: 'text', text: fullText });
+              for (const img of images) {
+                parts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+              }
+              out.push({ role: 'user', content: parts });
+            } else {
+              out.push({ role: 'user', content: fullText });
+            }
+          } else {
+            out.push({ role: 'assistant', content: msg.content });
+          }
+        }
+        return out;
+      }
+
+      function buildGeminiContents(history) {
+        const contents = [];
+        for (const msg of history) {
+          const role = msg.role === 'assistant' ? 'model' : 'user';
+          const parts = [];
+          if (msg.role === 'user') {
+            const fullText = composeUserTextWithFileAttachments(msg);
+            if (fullText) parts.push({ text: fullText });
+            const images = (msg.attachments || []).filter(a => a.type === 'image');
+            for (const img of images) {
+              parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
+            }
+            const scannedPdfs = (msg.attachments || []).filter(a => a.type === 'pdf' && !a.extractedText && a.base64);
+            for (const sp of scannedPdfs) {
+              parts.push({ inlineData: { mimeType: 'application/pdf', data: sp.base64 } });
+            }
+          } else {
+            parts.push({ text: msg.content });
+          }
+
+          if (contents.length > 0 && contents[contents.length - 1].role === role) {
+            contents[contents.length - 1].parts.push(...parts);
+          } else {
+            contents.push({ role, parts });
+          }
+        }
+        if (contents.length > 0 && contents[0].role !== 'user') {
+          contents.unshift({ role: 'user', parts: [{ text: '(Continua la conversazione)' }] });
+        }
+        return contents;
+      }
+
+      function redactPayloadForInspector(obj) {
+        return JSON.parse(JSON.stringify(obj, (key, val) => {
+          if (typeof val === 'string' && (val.startsWith('data:image/') || val.startsWith('data:application/pdf')) && val.length > 140) {
+            return val.slice(0, 48) + '...[BASE64_OMITTED]';
+          }
+          if (key === 'data' && typeof val === 'string' && val.length > 200) {
+            return val.slice(0, 32) + '...[BASE64_OMITTED]';
+          }
+          return val;
+        }));
+      }
+
+      // Streaming Engine
+      async function streamProviderRequest({ provider, modelId, apiKey, history, params, signal, onUpdate }) {
+        const startPerf = performance.now();
+        let firstTokenPerf = null;
+        let contentText = '';
+        let reasoningText = '';
+        let usageExact = null;
+        let finishReason = null;
+        let endpointUrl = '';
+        let requestPayload = null;
+        let headersForLog = {};
+
+        if (provider === 'openrouter' && !isModelVerifiedFree('openrouter', modelId)) {
+          throw new Error('Blocco sicurezza: il modello selezionato su OpenRouter non è contrassegnato come gratuito (:free).');
+        }
+
+        if (provider === 'openrouter' || provider === 'groq') {
+          endpointUrl = provider === 'openrouter'
+            ? 'https://openrouter.ai/api/v1/chat/completions'
+            : 'https://api.groq.com/openai/v1/chat/completions';
+
+          const messages = buildOpenAIMessages(history, params.systemPrompt);
+
+          requestPayload = {
+            model: modelId,
+            messages,
+            stream: true,
+            stream_options: { include_usage: true },
+            temperature: Number(params.temperature),
+            top_p: Number(params.topP),
+            max_tokens: Number(params.maxTokens)
+          };
+
+          const headers = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          };
+          if (provider === 'openrouter') {
+            headers['HTTP-Referer'] = location.href.startsWith('http') ? location.origin : 'https://localhost';
+            headers['X-Title'] = 'AI Hub Personale';
+          }
+
+          headersForLog = {
+            ...headers,
+            Authorization: 'Bearer ***REDACTED***'
+          };
+
+          const response = await fetch(endpointUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(requestPayload),
+            signal
+          });
+
+          if (!response.ok) {
+            const errBody = await safeReadErrorText(response);
+            const err = new Error(extractErrorMessage(errBody, response.status));
+            err.status = response.status;
+            err.rawBody = errBody;
+            err.requestPayload = redactPayloadForInspector(requestPayload);
+            throw err;
+          }
+
+          await readSSEStream(response.body, (json) => {
+            if (json.error) {
+              throw new Error(json.error.message || JSON.stringify(json.error));
+            }
+            const choice = json.choices && json.choices[0];
+            if (choice) {
+              if (choice.finish_reason) finishReason = choice.finish_reason;
+              const delta = choice.delta || {};
+              const rPiece = delta.reasoning_content || delta.reasoning || '';
+              const cPiece = delta.content || '';
+              if (rPiece || cPiece) {
+                if (firstTokenPerf === null) firstTokenPerf = performance.now();
+                reasoningText += rPiece;
+                contentText += cPiece;
+                onUpdate(contentText, reasoningText);
+              }
+            }
+            const u = json.usage || json.x_groq?.usage;
+            if (u) {
+              usageExact = {
+                promptTokens: u.prompt_tokens ?? null,
+                completionTokens: u.completion_tokens ?? null,
+                totalTokens: u.total_tokens ?? null,
+                cost: u.cost ?? 0
+              };
+            }
+          });
+        } else if (provider === 'gemini') {
+          endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+          const contents = buildGeminiContents(history);
+          requestPayload = {
+            contents,
+            generationConfig: {
+              temperature: Number(params.temperature),
+              topP: Number(params.topP),
+              maxOutputTokens: Number(params.maxTokens)
+            }
+          };
+          if (params.systemPrompt && params.systemPrompt.trim()) {
+            requestPayload.systemInstruction = {
+              parts: [{ text: params.systemPrompt.trim() }]
+            };
+          }
+
+          headersForLog = { 'Content-Type': 'application/json' };
+          const redactedUrl = endpointUrl.replace(/key=[^&]+/, 'key=***REDACTED***');
+
+          const response = await fetch(endpointUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestPayload),
+            signal
+          });
+
+          if (!response.ok) {
+            const errBody = await safeReadErrorText(response);
+            const err = new Error(extractErrorMessage(errBody, response.status));
+            err.status = response.status;
+            err.rawBody = errBody;
+            err.requestPayload = redactPayloadForInspector(requestPayload);
+            throw err;
+          }
+
+          endpointUrl = redactedUrl;
+
+          await readSSEStream(response.body, (json) => {
+            if (json.error) {
+              throw new Error(json.error.message || JSON.stringify(json.error));
+            }
+            const cand = json.candidates && json.candidates[0];
+            if (cand) {
+              if (cand.finishReason) finishReason = cand.finishReason;
+              const parts = cand.content?.parts || [];
+              let updated = false;
+              for (const part of parts) {
+                if (part.text) {
+                  if (firstTokenPerf === null) firstTokenPerf = performance.now();
+                  if (part.thought) {
+                    reasoningText += part.text;
+                  } else {
+                    contentText += part.text;
+                  }
+                  updated = true;
+                }
+              }
+              if (updated) onUpdate(contentText, reasoningText);
+            }
+            if (json.usageMetadata) {
+              const um = json.usageMetadata;
+              usageExact = {
+                promptTokens: um.promptTokenCount ?? null,
+                completionTokens: um.candidatesTokenCount ?? null,
+                thoughtsTokens: um.thoughtsTokenCount ?? null,
+                totalTokens: um.totalTokenCount ?? null,
+                cost: 0
+              };
+            }
+          });
+        } else if (provider === 'puter') {
+          if (location.protocol === 'file:') {
+            throw new Error('Puter.js (Claude) non può autenticarsi quando il file è aperto direttamente da disco (file://) o nella WebView mobile: i browser bloccano il popup e il canale di login. Per usare Puter, servi index.html su http://localhost o https:// in un browser standard, oppure scegli OpenRouter, Groq o Gemini.');
+          }
+          if (!window.puter?.ai?.chat) {
+            throw new Error('SDK Puter.js non disponibile. Verifica la connessione internet o ricarica la pagina.');
+          }
+          endpointUrl = 'puter.ai.chat (Client-Side Puter.js SDK)';
+          const messages = buildOpenAIMessages(history, params.systemPrompt);
+          requestPayload = {
+            model: modelId,
+            messages,
+            stream: true,
+            temperature: Number(params.temperature),
+            max_tokens: Number(params.maxTokens)
+          };
+          headersForLog = { SDK: 'Puter.js v2 (User-Pays Free Account)' };
+
+          let responseStream;
+          try {
+            if (window.puter.auth?.isSignedIn && !window.puter.auth.isSignedIn()) {
+              await window.puter.auth.signIn({ attempt_temp_user_creation: true });
+            }
+            responseStream = await window.puter.ai.chat(messages, {
+              model: modelId,
+              stream: true,
+              temperature: Number(params.temperature),
+              max_tokens: Number(params.maxTokens)
+            });
+          } catch (puterErr) {
+            const rawMsg = puterErr?.message || puterErr?.error?.message || (typeof puterErr === 'string' ? puterErr : JSON.stringify(puterErr));
+            const extraHint = /cancel|popup|origin/i.test(rawMsg)
+              ? ' (assicurati che i popup non siano bloccati dal browser/WebView e che il sito sia aperto su http://localhost o https://).'
+              : '';
+            const err = new Error('Puter.js: ' + rawMsg + extraHint);
+            err.status = puterErr?.status || null;
+            err.requestPayload = redactPayloadForInspector(requestPayload);
+            throw err;
+          }
+
+          if (responseStream && typeof responseStream[Symbol.asyncIterator] === 'function') {
+            for await (const part of responseStream) {
+              if (signal?.aborted) {
+                const abortErr = new Error('Aborted');
+                abortErr.name = 'AbortError';
+                throw abortErr;
+              }
+              const piece = part?.text || part?.delta?.content || part?.choices?.[0]?.delta?.content || '';
+              if (piece) {
+                if (firstTokenPerf === null) firstTokenPerf = performance.now();
+                contentText += piece;
+                onUpdate(contentText, reasoningText);
+              }
+              if (part?.usage) {
+                usageExact = {
+                  promptTokens: part.usage.prompt_tokens ?? part.usage.input_tokens ?? null,
+                  completionTokens: part.usage.completion_tokens ?? part.usage.output_tokens ?? null,
+                  totalTokens: part.usage.total_tokens ?? null,
+                  cost: 0
+                };
+              }
+            }
+          } else {
+            firstTokenPerf = performance.now();
+            contentText = responseStream?.message?.content || responseStream?.toString?.() || '';
+            onUpdate(contentText, reasoningText);
+          }
+        }
+
+        const endPerf = performance.now();
+        const totalMs = Math.max(1, Math.round(endPerf - startPerf));
+        const ttftMs = firstTokenPerf !== null ? Math.max(1, Math.round(firstTokenPerf - startPerf)) : totalMs;
+        const genSeconds = Math.max(0.05, (endPerf - (firstTokenPerf ?? startPerf)) / 1000);
+
+        const promptTextAgg = (params.systemPrompt || '') + history.map(h => composeUserTextWithFileAttachments(h)).join(' ');
+        const estPrompt = estimateTokens(promptTextAgg);
+        const estOutput = estimateTokens(contentText + reasoningText);
+
+        const promptTokens = usageExact?.promptTokens ?? estPrompt;
+        const outputTokens = usageExact?.completionTokens ?? estOutput;
+        const isEstimated = !(usageExact && usageExact.completionTokens != null);
+        const tokensPerSec = outputTokens > 0 ? +(outputTokens / genSeconds).toFixed(1) : 0;
+
+        return {
+          content: contentText,
+          reasoning: reasoningText,
+          telemetry: {
+            ttftMs,
+            totalMs,
+            tokensPerSec,
+            promptTokens,
+            outputTokens,
+            isEstimated,
+            finishReason: finishReason || 'stop'
+          },
+          inspectData: {
+            endpoint: endpointUrl,
+            headers: headersForLog,
+            requestPayload: redactPayloadForInspector(requestPayload),
+            responseSummary: {
+              provider,
+              model: modelId,
+              finishReason: finishReason || 'stop',
+              usage: usageExact || { estimatedPromptTokens: estPrompt, estimatedOutputTokens: estOutput },
+              timings: { ttftMs, totalMs, tokensPerSec }
+            }
+          }
+        };
+      }
+
+      async function readSSEStream(readableStream, onJson) {
+        const reader = readableStream.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith(':')) continue;
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') return;
+            try {
+              onJson(JSON.parse(payload));
+            } catch (_) {}
+          }
+        }
+        if (buffer.trim().startsWith('data:')) {
+          const payload = buffer.trim().slice(5).trim();
+          if (payload && payload !== '[DONE]') {
+            try {
+              onJson(JSON.parse(payload));
+            } catch (_) {}
+          }
+        }
+      }
+
+      async function safeReadErrorText(res) {
+        try {
+          return await res.text();
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function extractErrorMessage(raw, status) {
+        try {
+          const parsed = JSON.parse(raw);
+          const msg = parsed?.error?.message || parsed?.message || parsed?.error || raw;
+          return `HTTP ${status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`;
+        } catch (_) {
+          return `HTTP ${status}${raw ? ': ' + raw.slice(0, 220) : ''}`;
+        }
+      }
+
+      // Chat & Export Management
+      function createNewChat() {
+        if (isGenerating) return;
+        const id = uid();
+        state.chats.unshift({
+          id,
+          title: 'Nuova conversazione',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          messages: []
+        });
+        state.activeChatId = id;
+        saveState();
+        renderAll();
+        closeSidebarMobile();
+        els.promptInput.focus();
+      }
+
+      function selectChat(id) {
+        if (isGenerating) return;
+        state.activeChatId = id;
+        saveState();
+        renderAll();
+        closeSidebarMobile();
+      }
+
+      function renameChat(id) {
+        const chat = state.chats.find(c => c.id === id);
+        if (!chat) return;
+        const next = prompt('Nuovo titolo per la chat:', chat.title);
+        if (next !== null && next.trim()) {
+          chat.title = next.trim();
+          saveState();
+          renderSidebar();
+        }
+      }
+
+      function deleteChat(id) {
+        if (isGenerating && id === state.activeChatId) return;
+        state.chats = state.chats.filter(c => c.id !== id);
+        state = ensureInitialChat(state);
+        saveState();
+        renderAll();
+      }
+
+      function exportChatToMarkdown(chat) {
+        if (!chat || !chat.messages.length) {
+          showToast('La conversazione è vuota.', 'warn');
+          return;
+        }
+        const lines = [];
+        lines.push(`# ${chat.title}`);
+        lines.push('');
+        lines.push(`- **Esportata il**: ${new Date().toLocaleString('it-IT')}`);
+        lines.push(`- **Messaggi**: ${chat.messages.filter(m => !m.isError).length}`);
+        if (state.params.systemPrompt) {
+          lines.push(`- **System Prompt attivo**: ${state.params.systemPrompt.replace(/\n+/g, ' ')}`);
+        }
+        lines.push('');
+        lines.push('---');
+        lines.push('');
+
+        for (const msg of chat.messages) {
+          if (msg.isError) continue;
+          const timeStr = formatTime(msg.timestamp);
+          if (msg.role === 'user') {
+            lines.push(`## 👤 Utente (${timeStr})`);
+            lines.push('');
+            if (msg.content) lines.push(msg.content);
+            if (msg.attachments && msg.attachments.length) {
+              lines.push('');
+              for (const att of msg.attachments) {
+                if (att.type === 'image') {
+                  lines.push(`> 📎 Immagine allegata: \`${att.name}\``);
+                } else if (att.type === 'pdf') {
+                  lines.push(`> 📕 PDF allegato: \`${att.name}\` (${att.pageCount || '?'} pag)`);
+                  if (att.extractedText) {
+                    lines.push('<details><summary>Testo estratto dal PDF</summary>\n');
+                    lines.push(att.extractedText);
+                    lines.push('\n</details>');
+                  }
+                } else {
+                  const ext = att.name.includes('.') ? att.name.split('.').pop() : '';
+                  lines.push(`**File allegato: \`${att.name}\`**`);
+                  lines.push('```' + ext);
+                  lines.push(att.content);
+                  lines.push('```');
+                }
+              }
+            }
+            lines.push('');
+          } else {
+            const pLabel = PROVIDERS[msg.provider]?.label || msg.provider;
+            lines.push(`## 🤖 Assistente — ${pLabel} · \`${msg.modelId}\` (${timeStr})`);
+            lines.push('');
+            if (msg.reasoning) {
+              lines.push('<details><summary>Ragionamento (Thinking)</summary>\n');
+              lines.push(msg.reasoning);
+              lines.push('\n</details>\n');
+            }
+            lines.push(msg.content);
+            if (msg.telemetry) {
+              const t = msg.telemetry;
+              const pref = t.isEstimated ? '~' : '';
+              lines.push('');
+              lines.push(`> *Telemetria: TTFT ${t.ttftMs} ms · Totale ${(t.totalMs / 1000).toFixed(2)} s · ${t.tokensPerSec} tok/s · ${pref}${t.promptTokens} in / ${pref}${t.outputTokens} out*`);
+            }
+            lines.push('');
+          }
+          lines.push('---');
+          lines.push('');
+        }
+
+        const slug = (chat.title || 'chat')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/gi, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 48) || 'conversazione';
+        const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Esportata in ${slug}.md`, 'success');
+      }
+
+      function selectModel(provider, modelId) {
+        if (provider === 'openrouter' && !isModelVerifiedFree('openrouter', modelId)) {
+          showToast('Modello bloccato: sono consentiti solo modelli gratuiti.', 'error');
+          return;
+        }
+        const prev = state.activeModel;
+        state.activeModel = { provider, id: modelId };
+        saveState();
+        renderTopbar();
+        renderComposerStatus();
+        closeModal('modelModal');
+
+        const chat = getActiveChat();
+        if (chat && !chat.messages.length) {
+          renderMessages();
+        } else if (chat && chat.messages.length > 0 && (prev.provider !== provider || prev.id !== modelId)) {
+          const m = findModelObj(provider, modelId);
+          showToast(`Modello cambiato in ${m.name} — cronologia della chat mantenuta.`, 'info');
+        }
+      }
+
+      // Send & Stream
+      async function sendMessage(overridePromptText = null) {
+        if (isGenerating) {
+          stopGeneration();
+          return;
+        }
+
+        const chat = getActiveChat();
+        const text = overridePromptText !== null ? overridePromptText : els.promptInput.value.trim();
+        const currentAtts = overridePromptText === null ? [...pendingAttachments] : [];
+
+        if (!text && !currentAtts.length) return;
+
+        const { provider, id: modelId } = state.activeModel;
+        const pInfo = PROVIDERS[provider];
+        const apiKey = (state.keys[provider] || '').trim();
+        if (!pInfo.noKeyRequired && !apiKey) {
+          showToast(`Inserisci prima la chiave API gratuita per ${pInfo.label}.`, 'warn');
+          openKeysModal(provider);
+          return;
+        }
+
+        if (overridePromptText === null) {
+          els.promptInput.value = '';
+          pendingAttachments = [];
+          renderPendingAttachments();
+          autoResizeTextarea();
+
+          const userMsg = {
+            id: uid(),
+            role: 'user',
+            content: text,
+            attachments: currentAtts,
+            timestamp: Date.now()
+          };
+          chat.messages.push(userMsg);
+          if (chat.title === 'Nuova conversazione') {
+            const titleSeed = text || (currentAtts[0]?.name || 'Allegato');
+            chat.title = titleSeed.slice(0, 46) + (titleSeed.length > 46 ? '...' : '');
+          }
+          chat.updatedAt = Date.now();
+          saveState();
+        }
+
+        const history = buildCleanHistory(chat.messages);
+        const modelInfo = findModelObj(provider, modelId);
+
+        const assistantMsg = {
+          id: uid(),
+          role: 'assistant',
+          content: '',
+          reasoning: '',
+          provider,
+          modelId,
+          modelName: modelInfo.name,
+          timestamp: Date.now(),
+          telemetry: null,
+          inspectData: null,
+          isStreaming: true,
+          isError: false,
+          errorStatus: null
+        };
+        chat.messages.push(assistantMsg);
+
+        isGenerating = true;
+        abortController = new AbortController();
+        renderAll();
+        scrollToBottom();
+
+        let pendingRender = false;
+        let latestContent = '';
+        let latestReasoning = '';
+
+        const flushStreamDOM = () => {
+          pendingRender = false;
+          const card = document.querySelector(`[data-msg-id="${assistantMsg.id}"]`);
+          if (!card) return;
+          const bodyEl = card.querySelector('.msg-body');
+          const reasonEl = card.querySelector('.reasoning-details');
+          if (latestReasoning && reasonEl) {
+            reasonEl.style.display = 'block';
+            reasonEl.querySelector('.reasoning-content').textContent = latestReasoning;
+          }
+          if (bodyEl) {
+            bodyEl.innerHTML = renderMarkdownSafe(latestContent) + '<span class="streaming-dot"></span>';
+            enhanceRichBlocks(bodyEl, true);
+          }
+          if (els.chatScroll.scrollHeight - els.chatScroll.scrollTop - els.chatScroll.clientHeight < 140) {
+            scrollToBottom();
+          }
+        };
+
+        try {
+          const result = await streamProviderRequest({
+            provider,
+            modelId,
+            apiKey,
+            history,
+            params: state.params,
+            signal: abortController.signal,
+            onUpdate: (c, r) => {
+              latestContent = c;
+              latestReasoning = r;
+              assistantMsg.content = c;
+              assistantMsg.reasoning = r;
+              if (!pendingRender) {
+                pendingRender = true;
+                requestAnimationFrame(flushStreamDOM);
+              }
+            }
+          });
+
+          assistantMsg.content = result.content || '(Risposta vuota ricevuta dal modello)';
+          assistantMsg.reasoning = result.reasoning || '';
+          assistantMsg.telemetry = result.telemetry;
+          assistantMsg.inspectData = result.inspectData;
+          assistantMsg.isStreaming = false;
+
+          applyTelemetryToStats(state.stats, provider, modelId, modelInfo.name, result.telemetry);
+        } catch (err) {
+          assistantMsg.isStreaming = false;
+          if (err.name === 'AbortError') {
+            assistantMsg.content = (latestContent || '') + '\n\n*[Generazione interrotta dall\'utente]*';
+            assistantMsg.reasoning = latestReasoning || '';
+          } else {
+            assistantMsg.isError = true;
+            assistantMsg.errorStatus = err.status || null;
+            assistantMsg.content = err.message || 'Errore sconosciuto durante la chiamata API.';
+            assistantMsg.inspectData = {
+              error: err.message,
+              status: err.status || null,
+              requestPayload: err.requestPayload || null,
+              rawResponse: err.rawBody || null
+            };
+            const isDeadModel = err.status === 404 || err.status === 410 || /deprecated|decommissioned|no longer available|not found|not supported for generateContent/i.test(err.message || '');
+            if (isDeadModel && (state.liveModels[provider] || []).length > 1) {
+              state.liveModels[provider] = state.liveModels[provider].filter(m => m.id !== modelId);
+              ensureValidActiveModelForProvider(provider);
+              showToast(`Modello "${modelId}" non più disponibile: rimosso dalla lista.`, 'warn');
+            }
+          }
+        } finally {
+          isGenerating = false;
+          abortController = null;
+          chat.updatedAt = Date.now();
+          saveState();
+          renderAll();
+          scrollToBottom();
+        }
+      }
+
+      function stopGeneration() {
+        if (abortController) {
+          abortController.abort();
+        }
+      }
+
+      function regenerateLast() {
+        if (isGenerating) return;
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) return;
+        while (chat.messages.length && chat.messages[chat.messages.length - 1].role === 'assistant') {
+          chat.messages.pop();
+        }
+        const lastUser = chat.messages[chat.messages.length - 1];
+        if (!lastUser || lastUser.role !== 'user') return;
+        saveState();
+        sendMessage(lastUser.content || ' ');
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => {
+          els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+        });
+      }
+
+      // Rendering
+      function renderAll() {
+        renderSidebar();
+        renderTopbar();
+        renderMessages();
+        renderComposerStatus();
+        renderSendButton();
+      }
+
+      function renderSidebar() {
+        const q = els.chatSearchInput.value.trim().toLowerCase();
+        const filtered = state.chats
+          .slice()
+          .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt))
+          .filter(c => !q || c.title.toLowerCase().includes(q));
+
+        els.chatList.innerHTML = '';
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.style.padding = '18px 12px';
+          empty.style.fontSize = '12.5px';
+          empty.style.color = 'var(--text-muted)';
+          empty.style.textAlign = 'center';
+          empty.textContent = 'Nessuna conversazione trovata.';
+          els.chatList.appendChild(empty);
+        } else {
+          for (const chat of filtered) {
+            const item = document.createElement('div');
+            item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
+            const count = chat.messages.filter(m => !m.isError).length;
+            item.innerHTML = `
+              <div class="chat-item-main">
+                <div class="chat-item-title">${escapeHtml(chat.title)}</div>
+                <div class="chat-item-meta">
+                  <span>${count} msg</span>
+                  <span>·</span>
+                  <span>${formatTime(chat.updatedAt || chat.createdAt)}</span>
+                </div>
+              </div>
+              <div class="chat-item-actions">
+                <button type="button" class="exp" title="Esporta .md">↓</button>
+                <button type="button" class="ren" title="Rinomina">✎</button>
+                <button type="button" class="del" title="Elimina">✕</button>
+              </div>
+            `;
+            item.querySelector('.chat-item-main').addEventListener('click', () => selectChat(chat.id));
+            item.querySelector('.exp').addEventListener('click', (e) => { e.stopPropagation(); exportChatToMarkdown(chat); });
+            item.querySelector('.ren').addEventListener('click', (e) => { e.stopPropagation(); renameChat(chat.id); });
+            item.querySelector('.del').addEventListener('click', (e) => { e.stopPropagation(); deleteChat(chat.id); });
+            els.chatList.appendChild(item);
+          }
+        }
+
+        els.sidebarStatsBadge.textContent = `${state.stats.totalRequests} req`;
+        const puterOk = location.protocol !== 'file:' && Boolean(window.puter?.ai?.chat);
+        els.sidebarKeyDots.innerHTML = ['openrouter', 'groq', 'gemini']
+          .map(p => `<span class="dot ${state.keys[p]?.trim() ? 'ok' : ''}" title="${PROVIDERS[p].label}"></span>`)
+          .join('') + `<span class="dot ${puterOk ? 'ok' : ''}" title="Claude (Puter.js)"></span>`;
+      }
+
+      function renderTopbar() {
+        const { provider, id } = state.activeModel;
+        const pInfo = PROVIDERS[provider] || PROVIDERS.openrouter;
+        const mInfo = findModelObj(provider, id);
+        els.topProviderBadge.className = 'provider-badge ' + pInfo.badgeClass;
+        els.topProviderBadge.textContent = pInfo.label;
+        els.topModelName.textContent = mInfo.name || id;
+        els.topTempReadout.textContent = 'T:' + Number(state.params.temperature).toFixed(1);
+
+        const chat = getActiveChat();
+        els.topExportMdBtn.disabled = !(chat && chat.messages.some(m => !m.isError));
+      }
+
+      function renderComposerStatus() {
+        const { provider, id } = state.activeModel;
+        const pInfo = PROVIDERS[provider];
+        const mInfo = findModelObj(provider, id);
+        const hasKey = Boolean(pInfo.noKeyRequired || state.keys[provider]?.trim());
+        const chat = getActiveChat();
+        const clean = buildCleanHistory(chat.messages);
+
+        let totalChars = (state.params.systemPrompt || '').length;
+        let imageCount = pendingAttachments.filter(a => a.type === 'image').length;
+        for (const m of clean) {
+          totalChars += composeUserTextWithFileAttachments(m).length;
+          imageCount += (m.attachments || []).filter(a => a.type === 'image').length;
+        }
+        for (const att of pendingAttachments) {
+          if (att.type === 'text') totalChars += (att.content || '').length;
+          if (att.type === 'pdf') totalChars += (att.extractedText || '').length;
+        }
+        const estTok = estimateTokens('x'.repeat(totalChars)) + imageCount * 258;
+
+        if (!hasKey) {
+          els.composerStatusLeft.innerHTML = `<span class="key-warning-link" id="inlineKeyPrompt">⚠ Chiave API ${pInfo.label} mancante — clicca per configurarla</span>`;
+          document.getElementById('inlineKeyPrompt').addEventListener('click', () => openKeysModal(provider));
+        } else if (provider === 'puter') {
+          if (location.protocol === 'file:') {
+            els.composerStatusLeft.innerHTML = `<span class="key-warning-link" id="inlineKeyPrompt">⚠ Claude (Puter) richiede http://localhost o https:// (non supporta file:// / WebView)</span>`;
+            document.getElementById('inlineKeyPrompt').addEventListener('click', () => openKeysModal('puter'));
+          } else {
+            const customSys = state.params.systemPrompt !== DEFAULT_PARAMS.systemPrompt ? ' · System Prompt custom' : '';
+            els.composerStatusLeft.textContent = `Claude (Puter.js) attivo · Account Puter gratuito${customSys}`;
+          }
+        } else {
+          const visBadge = mInfo.vision ? ' · Vision' : '';
+          const customSys = state.params.systemPrompt !== DEFAULT_PARAMS.systemPrompt ? ' · System Prompt custom' : '';
+          els.composerStatusLeft.textContent = `${pInfo.label} attivo · Solo modelli gratuiti${visBadge}${customSys}`;
+        }
+        els.composerContextTokens.textContent = `Contesto: ~${estTok.toLocaleString('it-IT')} tok`;
+      }
+
+      function renderSendButton() {
+        if (isGenerating) {
+          els.sendBtn.classList.add('stop');
+          els.sendBtn.setAttribute('aria-label', 'Interrompi generazione');
+          els.sendIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+        } else {
+          els.sendBtn.classList.remove('stop');
+          els.sendBtn.setAttribute('aria-label', 'Invia messaggio');
+          els.sendIcon.innerHTML = '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>';
+        }
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        els.chatContainer.innerHTML = '';
+
+        if (!chat.messages.length) {
+          els.chatContainer.classList.add('is-home');
+          els.chatContainer.appendChild(buildHomeView());
+          return;
+        }
+
+        els.chatContainer.classList.remove('is-home');
+        chat.messages.forEach((msg, idx) => {
+          const isLast = idx === chat.messages.length - 1;
+          if (msg.role === 'user') {
+            els.chatContainer.appendChild(buildUserBubble(msg));
+          } else {
+            els.chatContainer.appendChild(buildAssistantCard(msg, isLast));
+          }
+        });
+      }
+
+      function buildUserBubble(msg) {
+        const row = document.createElement('div');
+        row.className = 'message-row user';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble-user';
+
+        if (msg.content) {
+          const textDiv = document.createElement('div');
+          textDiv.className = 'msg-user-text';
+          textDiv.textContent = msg.content;
+          bubble.appendChild(textDiv);
+        }
+
+        if (msg.attachments && msg.attachments.length) {
+          const attWrap = document.createElement('div');
+          attWrap.className = 'msg-user-attachments';
+          for (const att of msg.attachments) {
+            if (att.type === 'image') {
+              const img = document.createElement('img');
+              img.className = 'msg-att-img';
+              img.src = att.dataUrl;
+              img.alt = att.name;
+              img.title = 'Tocca per ingrandire';
+              img.addEventListener('click', () => openAttachmentPreview(att));
+              attWrap.appendChild(img);
+            } else if (att.type === 'pdf') {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'msg-att-file';
+              const pagLabel = att.pageCount ? `${att.pageCount} pag · ` : '';
+              chip.textContent = `📕 ${att.name} (${pagLabel}Anteprima)`;
+              chip.addEventListener('click', () => openAttachmentPreview(att));
+              attWrap.appendChild(chip);
+            } else {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'msg-att-file';
+              chip.textContent = `📄 ${att.name} (${formatBytes(att.size)})`;
+              chip.addEventListener('click', () => openAttachmentPreview(att));
+              attWrap.appendChild(chip);
+            }
+          }
+          bubble.appendChild(attWrap);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta-user';
+        meta.innerHTML = `<span>Tu</span><span>·</span><span>${formatTime(msg.timestamp)}</span>`;
+
+        row.appendChild(bubble);
+        row.appendChild(meta);
+        return row;
+      }
+
+      function buildHomeView() {
+        const wrap = document.createElement('div');
+        wrap.className = 'home-minimal';
+
+        const activeInfo = findModelObj(state.activeModel.provider, state.activeModel.id);
+        const activeProv = PROVIDERS[state.activeModel.provider];
+
+        const keyPillHtml = (provKey) => {
+          if (provKey === 'puter') {
+            const isFile = location.protocol === 'file:';
+            const sdkReady = !isFile && Boolean(window.puter?.ai?.chat);
+            const label = isFile ? 'Solo http/https' : (sdkReady ? 'Account Puter' : 'Offline');
+            return `
+              <button type="button" class="home-key-pill" data-home-key="puter">
+                <span class="home-key-dot ${sdkReady ? 'ok' : ''}"></span>
+                <span>Claude (Puter): ${label}</span>
+              </button>
+            `;
+          }
+          const ok = Boolean(state.keys[provKey]?.trim());
+          return `
+            <button type="button" class="home-key-pill" data-home-key="${provKey}">
+              <span class="home-key-dot ${ok ? 'ok' : ''}"></span>
+              <span>${PROVIDERS[provKey].label}: ${ok ? 'Pronto' : 'Chiave mancante'}</span>
+            </button>
+          `;
+        };
+
+        wrap.innerHTML = `
+          <span class="home-eyebrow"><span class="live-dot"></span> AI Hub v2.0 · 100% Free</span>
+          <h1 class="home-title">Come posso <span>aiutarti</span> oggi?</h1>
+          <button type="button" class="home-model-picker-btn" id="homeSwitchModelBtn">
+            <span class="provider-badge ${activeProv.badgeClass}">${activeProv.label}</span>
+            <span>${escapeHtml(activeInfo.name || state.activeModel.id)}</span>
+            <span class="badge-free">FREE</span>
+            <span style="color:var(--text-muted);">▾</span>
+          </button>
+          <div class="home-keys-row">
+            ${keyPillHtml('puter')}
+            ${keyPillHtml('openrouter')}
+            ${keyPillHtml('groq')}
+            ${keyPillHtml('gemini')}
+          </div>
+        `;
+
+        wrap.querySelector('#homeSwitchModelBtn').addEventListener('click', openModelModal);
+        wrap.querySelectorAll('[data-home-key]').forEach(btn => {
+          btn.addEventListener('click', () => openKeysModal(btn.dataset.homeKey));
+        });
+
+        return wrap;
+      }
+
+      function buildAssistantCard(msg, isLast) {
+        const row = document.createElement('div');
+        row.className = 'message-row assistant';
+        row.dataset.msgId = msg.id;
+
+        const pInfo = PROVIDERS[msg.provider] || PROVIDERS.openrouter;
+        const card = document.createElement('div');
+        card.className = 'msg-card-assistant' + (msg.isError ? ' is-error' : '');
+
+        const head = document.createElement('div');
+        head.className = 'msg-assistant-header';
+        head.innerHTML = `
+          <div class="msg-model-info">
+            <span class="provider-badge ${pInfo.badgeClass}">${pInfo.label}</span>
+            <span class="msg-model-name">${escapeHtml(msg.modelName || msg.modelId)}</span>
+            <span class="badge-free">FREE</span>
+          </div>
+          <span class="msg-time">${formatTime(msg.timestamp)}</span>
+        `;
+        card.appendChild(head);
+
+        const reasonDet = document.createElement('details');
+        reasonDet.className = 'reasoning-details';
+        reasonDet.style.display = msg.reasoning ? 'block' : 'none';
+        reasonDet.innerHTML = `
+          <summary>Ragionamento del modello (Thinking)</summary>
+          <div class="reasoning-content">${escapeHtml(msg.reasoning || '')}</div>
+        `;
+        card.appendChild(reasonDet);
+
+        const body = document.createElement('div');
+        body.className = 'msg-body';
+        if (msg.isError) {
+          const isRateLimit = msg.errorStatus === 429;
+          const isAuth = msg.errorStatus === 401 || msg.errorStatus === 403;
+          const isVisionErr = /image|vision|multimodal/i.test(msg.content);
+          body.innerHTML = `
+            <strong>${isRateLimit ? 'Limite di richieste raggiunto (Rate Limit 429)' : 'Errore dalla API'}</strong>
+            <p style="margin-top:6px;">${escapeHtml(msg.content)}</p>
+            ${isVisionErr ? '<p class="field-hint">Suggerimento: se hai allegato un\'immagine, questo modello potrebbe non supportare la Vision. Passa a Gemini Flash o a un modello con badge Vision.</p>' : ''}
+            <div class="error-actions">
+              <button type="button" class="btn-secondary err-switch-btn">Cambia modello e riprova</button>
+              ${isAuth ? '<button type="button" class="btn-secondary err-keys-btn">Controlla Chiave API</button>' : ''}
+              ${isLast ? '<button type="button" class="btn-secondary err-retry-btn">↻ Riprova</button>' : ''}
+            </div>
+          `;
+          body.querySelector('.err-switch-btn')?.addEventListener('click', () => openModelModal());
+          body.querySelector('.err-keys-btn')?.addEventListener('click', () => openKeysModal(msg.provider));
+          body.querySelector('.err-retry-btn')?.addEventListener('click', () => regenerateLast());
+        } else {
+          body.innerHTML = renderMarkdownSafe(msg.content) + (msg.isStreaming ? '<span class="streaming-dot"></span>' : '');
+          enhanceRichBlocks(body, Boolean(msg.isStreaming));
+        }
+        card.appendChild(body);
+
+        if (!msg.isStreaming && (msg.telemetry || msg.inspectData)) {
+          const bar = document.createElement('div');
+          bar.className = 'telemetry-bar';
+
+          const metrics = document.createElement('div');
+          metrics.className = 'telemetry-metrics';
+          if (msg.telemetry) {
+            const t = msg.telemetry;
+            const prefix = t.isEstimated ? '~' : '';
+            metrics.innerHTML = `
+              <span class="metric-chip" title="Tempo al primo token">TTFT <strong>${t.ttftMs} ms</strong></span>
+              <span class="metric-chip" title="Durata totale">Tot <strong>${(t.totalMs / 1000).toFixed(2)} s</strong></span>
+              <span class="metric-chip highlight" title="Velocità di generazione"><strong>${t.tokensPerSec} tok/s</strong></span>
+              <span class="metric-chip" title="${t.isEstimated ? 'Stima caratteri/4' : 'Conteggio ufficiale API'}">Tok <strong>${prefix}${t.promptTokens} in / ${prefix}${t.outputTokens} out</strong></span>
+            `;
+          } else {
+            metrics.innerHTML = `<span class="metric-chip">Diagnostica disponibile</span>`;
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'telemetry-actions';
+
+          if (!msg.isError) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'mini-btn';
+            copyBtn.textContent = 'Copia';
+            copyBtn.addEventListener('click', () => copyToClipboard(msg.content, copyBtn));
+            actions.appendChild(copyBtn);
+          }
+
+          if (isLast && !isGenerating) {
+            const regenBtn = document.createElement('button');
+            regenBtn.type = 'button';
+            regenBtn.className = 'mini-btn accent';
+            regenBtn.textContent = '↻ Rigenera';
+            regenBtn.title = 'Rigenera con il modello attualmente selezionato';
+            regenBtn.addEventListener('click', regenerateLast);
+            actions.appendChild(regenBtn);
+          }
+
+          if (msg.inspectData) {
+            const jsonBtn = document.createElement('button');
+            jsonBtn.type = 'button';
+            jsonBtn.className = 'mini-btn';
+            jsonBtn.textContent = '{ } JSON';
+            jsonBtn.addEventListener('click', () => openJsonModal(msg.inspectData));
+            actions.appendChild(jsonBtn);
+          }
+
+          bar.appendChild(metrics);
+          bar.appendChild(actions);
+          card.appendChild(bar);
+        }
+
+        row.appendChild(card);
+        return row;
+      }
+
+      // Modals Control
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function openModelModal() {
+        renderModelList();
+        openModal('modelModal');
+        setTimeout(() => els.modelSearchInput.focus(), 60);
+      }
+
+      function renderModelList() {
+        const q = els.modelSearchInput.value.trim().toLowerCase();
+        const models = getAllModelsFlat().filter(m => {
+          if (!m.isFree) return false;
+          if (modelFilterProv !== 'all' && m.provider !== modelFilterProv) return false;
+          if (q && !m.name.toLowerCase().includes(q) && !m.id.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        els.modelList.innerHTML = '';
+        if (!models.length) {
+          els.modelList.innerHTML = '<div class="field-hint" style="padding:18px;text-align:center;">Nessun modello gratuito corrisponde al filtro.</div>';
+          return;
+        }
+
+        for (const m of models) {
+          const pInfo = PROVIDERS[m.provider];
+          const isSelected = state.activeModel.provider === m.provider && state.activeModel.id === m.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'model-option' + (isSelected ? ' selected' : '');
+          btn.innerHTML = `
+            <div class="model-option-info">
+              <div class="model-option-title">
+                <span class="provider-badge ${pInfo.badgeClass}">${pInfo.label}</span>
+                <span>${escapeHtml(m.name)}</span>
+                <span class="badge-free">FREE</span>
+                ${m.vision ? '<span class="badge-vision">VISION</span>' : ''}
+              </div>
+              <div class="model-option-id">${escapeHtml(m.id)}${m.context ? ' · ' + formatContext(m.context) : ''}</div>
+            </div>
+            <span style="font-size:12px;font-weight:700;color:var(--accent);">${isSelected ? 'Attivo ✓' : 'Usa'}</span>
+          `;
+          btn.addEventListener('click', () => selectModel(m.provider, m.id));
+          els.modelList.appendChild(btn);
+        }
+      }
+
+      function openStatsModal() {
+        const st = state.stats;
+        const totalTokens = st.totalPromptTokens + st.totalOutputTokens;
+        const avgSpeed = st.totalDurationMs > 0 ? (st.totalOutputTokens / (st.totalDurationMs / 1000)).toFixed(1) : '0.0';
+        const avgTtft = st.totalRequests > 0 ? Math.round(st.totalTtftMs / st.totalRequests) : 0;
+
+        const provRows = ['puter', 'openrouter', 'groq', 'gemini'].map(pKey => {
+          const ps = st.byProvider[pKey] || { requests: 0, promptTokens: 0, outputTokens: 0, totalMs: 0 };
+          const pTok = ps.promptTokens + ps.outputTokens;
+          const pct = totalTokens > 0 ? Math.round((pTok / totalTokens) * 100) : 0;
+          const pSpeed = ps.totalMs > 0 ? (ps.outputTokens / (ps.totalMs / 1000)).toFixed(1) : '0.0';
+          return `
+            <div class="stat-bar-row">
+              <div class="stat-bar-head">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="provider-badge ${PROVIDERS[pKey].badgeClass}">${PROVIDERS[pKey].label}</span>
+                  <strong>${ps.requests} richieste</strong>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">
+                  ${formatCompactNumber(ps.promptTokens)} in / ${formatCompactNumber(ps.outputTokens)} out · ${pSpeed} tok/s
+                </span>
+              </div>
+              <div class="stat-track">
+                <div class="stat-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const modelEntries = Object.values(st.byModel || {})
+          .sort((a, b) => b.requests - a.requests)
+          .slice(0, 10);
+
+        const modelRows = modelEntries.length
+          ? modelEntries.map(m => {
+              const pInfo = PROVIDERS[m.provider] || PROVIDERS.openrouter;
+              const spd = m.totalMs > 0 ? (m.outputTokens / (m.totalMs / 1000)).toFixed(1) : '0.0';
+              return `
+                <div class="stat-bar-row">
+                  <div class="stat-bar-head">
+                    <div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;">
+                      <span class="provider-badge ${pInfo.badgeClass}">${pInfo.label}</span>
+                      <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;word-break:break-all;">${escapeHtml(m.name || m.modelId)}</span>
+                    </div>
+                    <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary);">
+                      ${m.requests} req · ${formatCompactNumber(m.promptTokens + m.outputTokens)} tok · ${spd} tok/s
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="field-hint">Invia almeno un messaggio per vedere il dettaglio per singolo modello.</div>';
+
+        els.statsModalBody.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Richieste Completate</div>
+              <div class="kpi-value">${st.totalRequests}</div>
+              <div class="kpi-sub">Costo totale: <span style="color:var(--free);font-weight:700;">0,00 €</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Token Totali</div>
+              <div class="kpi-value">${formatCompactNumber(totalTokens)}</div>
+              <div class="kpi-sub">${formatCompactNumber(st.totalPromptTokens)} in · ${formatCompactNumber(st.totalOutputTokens)} out</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Velocità Media</div>
+              <div class="kpi-value" style="color:var(--free);">${avgSpeed}</div>
+              <div class="kpi-sub">token al secondo</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">TTFT Medio</div>
+              <div class="kpi-value">${avgTtft} ms</div>
+              <div class="kpi-sub">tempo al primo token</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Consumo per Provider</span></div>
+            ${provRows}
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Modelli più utilizzati</span></div>
+            ${modelRows}
+          </div>
+        `;
+
+        openModal('statsModal');
+      }
+
+      async function refreshPuterAuthStatus() {
+        if (!els.puterAuthStatus) return;
+        if (location.protocol === 'file:') {
+          els.puterAuthStatus.textContent = 'Non disponibile su file:// (richiede http://localhost o https://)';
+          return;
+        }
+        if (!window.puter?.auth) {
+          els.puterAuthStatus.textContent = 'SDK Puter.js non caricato (controlla connessione).';
+          return;
+        }
+        try {
+          if (typeof window.puter.auth.isSignedIn === 'function' && window.puter.auth.isSignedIn()) {
+            const user = typeof window.puter.auth.getUser === 'function' ? await window.puter.auth.getUser() : null;
+            els.puterAuthStatus.textContent = user?.username ? `Connesso come @${user.username}` : 'Account Puter connesso ✓';
+          } else {
+            els.puterAuthStatus.textContent = 'Non connesso (login o sessione ospite al primo invio)';
+          }
+        } catch (_) {
+          els.puterAuthStatus.textContent = 'Stato Puter: pronto al login al primo invio';
+        }
+      }
+
+      function openKeysModal(focusProvider = null) {
+        els.keyOpenRouter.value = state.keys.openrouter || '';
+        els.keyGroq.value = state.keys.groq || '';
+        els.keyGemini.value = state.keys.gemini || '';
+        refreshPuterAuthStatus();
+        openModal('keysModal');
+        if (focusProvider === 'openrouter') setTimeout(() => els.keyOpenRouter.focus(), 60);
+        if (focusProvider === 'groq') setTimeout(() => els.keyGroq.focus(), 60);
+        if (focusProvider === 'gemini') setTimeout(() => els.keyGemini.focus(), 60);
+      }
+
+      function openParamsModal() {
+        els.paramSystemPrompt.value = state.params.systemPrompt || '';
+        els.paramTemp.value = state.params.temperature;
+        els.paramTempVal.textContent = Number(state.params.temperature).toFixed(2);
+        els.paramTopP.value = state.params.topP;
+        els.paramTopPVal.textContent = Number(state.params.topP).toFixed(2);
+        els.paramMaxTokens.value = state.params.maxTokens;
+        els.paramMaxTokensVal.textContent = state.params.maxTokens;
+        openModal('paramsModal');
+      }
+
+      function openJsonModal(inspectData) {
+        currentJsonInspect = inspectData;
+        currentJsonTab = 'request';
+        els.jsonTabs.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === 'request');
+        });
+        renderJsonModalContent();
+        openModal('jsonModal');
+      }
+
+      function renderJsonModalContent() {
+        if (!currentJsonInspect) return;
+        const payload = currentJsonTab === 'request'
+          ? {
+              endpoint: currentJsonInspect.endpoint,
+              headers: currentJsonInspect.headers,
+              body: currentJsonInspect.requestPayload
+            }
+          : (currentJsonInspect.responseSummary || {
+              error: currentJsonInspect.error,
+              status: currentJsonInspect.status,
+              rawResponse: currentJsonInspect.rawResponse
+            });
+        els.jsonPre.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      // Sidebar Mobile Drawer
+      function openSidebarMobile() {
+        els.sidebar.classList.add('open');
+        els.sidebarBackdrop.classList.add('open');
+      }
+
+      function closeSidebarMobile() {
+        els.sidebar.classList.remove('open');
+        els.sidebarBackdrop.classList.remove('open');
+      }
+
+      function autoResizeTextarea() {
+        const ta = els.promptInput;
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        configureMermaidTheme();
+      }
+
+      // Event Listeners
+      function bindEvents() {
+        els.menuToggleBtn.addEventListener('click', openSidebarMobile);
+        els.sidebarBackdrop.addEventListener('click', closeSidebarMobile);
+        els.newChatBtn.addEventListener('click', createNewChat);
+        els.chatSearchInput.addEventListener('input', renderSidebar);
+
+        els.modelTriggerBtn.addEventListener('click', openModelModal);
+        document.getElementById('openStatsBtn').addEventListener('click', () => { closeSidebarMobile(); openStatsModal(); });
+        document.getElementById('openKeysBtn').addEventListener('click', () => { closeSidebarMobile(); openKeysModal(); });
+        document.getElementById('openParamsBtn').addEventListener('click', () => { closeSidebarMobile(); openParamsModal(); });
+        els.topParamsBtn.addEventListener('click', openParamsModal);
+        els.topExportMdBtn.addEventListener('click', () => exportChatToMarkdown(getActiveChat()));
+        document.getElementById('openBackupBtn').addEventListener('click', () => { closeSidebarMobile(); openModal('backupModal'); });
+
+        els.themeToggleBtn.addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          saveState();
+          renderMessages();
+        });
+
+        // Attachments
+        els.attachBtn.addEventListener('click', () => els.fileAttachInput.click());
+        els.fileAttachInput.addEventListener('change', (e) => {
+          handleFilesSelected(e.target.files);
+          e.target.value = '';
+        });
+
+        els.composerBox.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          els.composerBox.classList.add('drag-over');
+        });
+        els.composerBox.addEventListener('dragleave', () => {
+          els.composerBox.classList.remove('drag-over');
+        });
+        els.composerBox.addEventListener('drop', (e) => {
+          e.preventDefault();
+          els.composerBox.classList.remove('drag-over');
+          if (e.dataTransfer?.files?.length) handleFilesSelected(e.dataTransfer.files);
+        });
+
+        els.promptInput.addEventListener('paste', (e) => {
+          const items = Array.from(e.clipboardData?.items || []);
+          const files = items.filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
+          if (files.length) {
+            e.preventDefault();
+            handleFilesSelected(files);
+          }
+        });
+
+        // Close buttons and backdrop clicks for modals
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+          overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.classList.remove('open');
+          });
+        });
+
+        // Model Picker
+        els.modelProviderTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-prov]');
+          if (!btn) return;
+          modelFilterProv = btn.dataset.prov;
+          els.modelProviderTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderModelList();
+        });
+        els.modelSearchInput.addEventListener('input', renderModelList);
+        els.refreshModelsBtn.addEventListener('click', () => refreshAllModels(false));
+
+        // Stats reset
+        els.resetStatsBtn.addEventListener('click', () => {
+          if (!confirm('Vuoi azzerare tutte le statistiche cumulative? Le chat resteranno intatte.')) return;
+          state.stats = createEmptyStats();
+          saveState();
+          renderSidebar();
+          if (!getActiveChat().messages.length) renderMessages();
+          openStatsModal();
+          showToast('Statistiche azzerate.', 'info');
+        });
+
+        // Preview Modals (Photos & PDF)
+        const toggleImgZoom = () => {
+          const zoomed = els.imgPreviewEl.classList.toggle('zoomed');
+          els.imgPreviewZoomBtn.textContent = zoomed ? 'Adatta' : 'Zoom 100%';
+        };
+        els.imgPreviewZoomBtn.addEventListener('click', toggleImgZoom);
+        els.imgPreviewEl.addEventListener('click', toggleImgZoom);
+
+        els.pdfPrevPageBtn.addEventListener('click', async () => {
+          if (!pdfViewerState.doc || pdfViewerState.page <= 1) return;
+          pdfViewerState.page -= 1;
+          await renderPdfPage();
+        });
+        els.pdfNextPageBtn.addEventListener('click', async () => {
+          if (!pdfViewerState.doc || pdfViewerState.page >= pdfViewerState.numPages) return;
+          pdfViewerState.page += 1;
+          await renderPdfPage();
+        });
+        els.pdfZoomOutBtn.addEventListener('click', async () => {
+          if (!pdfViewerState.doc) return;
+          pdfViewerState.scale = Math.max(0.6, +(pdfViewerState.scale - 0.25).toFixed(2));
+          await renderPdfPage();
+        });
+        els.pdfZoomInBtn.addEventListener('click', async () => {
+          if (!pdfViewerState.doc) return;
+          pdfViewerState.scale = Math.min(2.75, +(pdfViewerState.scale + 0.25).toFixed(2));
+          await renderPdfPage();
+        });
+        els.pdfViewModeBtn.addEventListener('click', async () => {
+          if (!pdfViewerState.doc) return;
+          if (pdfViewerState.mode === 'pages') {
+            setPdfViewMode('text');
+          } else {
+            setPdfViewMode('pages');
+            await renderPdfPage();
+          }
+        });
+
+        // Keys Modal
+        els.puterSignInBtn.addEventListener('click', async () => {
+          if (location.protocol === 'file:') {
+            showToast('Puter.js non funziona da file:// o WebView mobile: richiede http://localhost o https:// in un browser.', 'warn');
+            return;
+          }
+          if (!window.puter?.auth?.signIn) {
+            showToast('SDK Puter.js non disponibile.', 'error');
+            return;
+          }
+          try {
+            await window.puter.auth.signIn({ attempt_temp_user_creation: true });
+            await refreshPuterAuthStatus();
+            await fetchPuterClaudeModels(true);
+            renderAll();
+            showToast('Account Puter collegato! Modelli Claude pronti.', 'success');
+          } catch (err) {
+            showToast('Accesso Puter annullato o popup bloccato dal browser.', 'warn');
+          }
+        });
+
+        document.querySelectorAll('.toggle-vis').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById(btn.dataset.target);
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Nascondi' : 'Mostra';
+          });
+        });
+
+        els.saveKeysBtn.addEventListener('click', async () => {
+          state.keys.openrouter = els.keyOpenRouter.value.trim();
+          state.keys.groq = els.keyGroq.value.trim();
+          state.keys.gemini = els.keyGemini.value.trim();
+          saveState();
+          closeModal('keysModal');
+          renderSidebar();
+          renderComposerStatus();
+          if (!getActiveChat().messages.length) renderMessages();
+          showToast('Chiavi salvate localmente. Aggiornamento modelli in corso...', 'success');
+          await refreshAllModels(true);
+        });
+
+        // Params Modal
+        SYSTEM_PRESETS.forEach(p => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'preset-chip';
+          chip.textContent = p.label;
+          chip.addEventListener('click', () => {
+            els.paramSystemPrompt.value = p.prompt;
+          });
+          els.presetChips.appendChild(chip);
+        });
+
+        els.paramTemp.addEventListener('input', () => {
+          els.paramTempVal.textContent = Number(els.paramTemp.value).toFixed(2);
+        });
+        els.paramTopP.addEventListener('input', () => {
+          els.paramTopPVal.textContent = Number(els.paramTopP.value).toFixed(2);
+        });
+        els.paramMaxTokens.addEventListener('input', () => {
+          els.paramMaxTokensVal.textContent = els.paramMaxTokens.value;
+        });
+
+        els.resetParamsBtn.addEventListener('click', () => {
+          state.params = { ...DEFAULT_PARAMS };
+          openParamsModal();
+        });
+
+        els.saveParamsBtn.addEventListener('click', () => {
+          state.params = {
+            systemPrompt: els.paramSystemPrompt.value,
+            temperature: parseFloat(els.paramTemp.value),
+            topP: parseFloat(els.paramTopP.value),
+            maxTokens: parseInt(els.paramMaxTokens.value, 10)
+          };
+          saveState();
+          closeModal('paramsModal');
+          renderTopbar();
+          renderComposerStatus();
+          showToast('Parametri tecnici aggiornati.', 'success');
+        });
+
+        // JSON Inspector
+        els.jsonTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tab]');
+          if (!btn) return;
+          currentJsonTab = btn.dataset.tab;
+          els.jsonTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderJsonModalContent();
+        });
+        els.copyJsonBtn.addEventListener('click', () => copyToClipboard(els.jsonPre.textContent, els.copyJsonBtn));
+
+        // Backup
+        els.exportBackupBtn.addEventListener('click', () => {
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            params: state.params,
+            activeModel: state.activeModel,
+            stats: state.stats,
+            chats: state.chats
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ai-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Backup esportato senza chiavi API.', 'success');
+        });
+
+        els.importBackupInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!Array.isArray(parsed.chats)) throw new Error('Formato backup non valido.');
+              state.chats = parsed.chats;
+              if (parsed.params) state.params = { ...DEFAULT_PARAMS, ...parsed.params };
+              if (parsed.activeModel) state.activeModel = parsed.activeModel;
+              if (parsed.stats) state.stats = normalizeStats(parsed.stats);
+              state = ensureInitialChat(state);
+              saveState();
+              closeModal('backupModal');
+              renderAll();
+              showToast('Backup importato con successo!', 'success');
+            } catch (err) {
+              showToast('Errore importazione: ' + err.message, 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        els.clearChatsBtn.addEventListener('click', () => {
+          if (!confirm('Vuoi davvero eliminare tutte le conversazioni salvate?')) return;
+          state.chats = [];
+          state = ensureInitialChat(state);
+          saveState();
+          closeModal('backupModal');
+          renderAll();
+          showToast('Tutte le chat sono state eliminate.', 'info');
+        });
+
+        // Composer input
+        els.promptInput.addEventListener('input', autoResizeTextarea);
+        els.promptInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            if (!isGenerating) sendMessage();
+          }
+        });
+        els.sendBtn.addEventListener('click', () => sendMessage());
+
+        // Esc closes modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+          }
+        });
+      }
+
+      // Init
+      configureRichRenderers();
+      applyTheme(state.theme || 'dark');
+      bindEvents();
+      renderAll();
+      refreshAllModels(true);
+    })();
+  </script>
+</body>
+</html>
